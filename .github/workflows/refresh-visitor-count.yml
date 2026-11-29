@@ -1,0 +1,48 @@
+name: Refresh portfolio visitor count
+on:
+  schedule:
+    - cron: '17 */4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Read the public total and update the footers
+        run: |
+          python3 - <<'PY'
+          import json
+          import re
+          from pathlib import Path
+          from urllib.request import urlopen
+
+          with urlopen("https://saurabhanand.goatcounter.com/counter/TOTAL.json", timeout=30) as response:
+              count = json.load(response)["count"]
+          if not re.fullmatch(r"[0-9]+(?:,[0-9]{3})*", count):
+              raise ValueError("Unexpected GoatCounter total")
+          for path in map(Path, ["index.html", "pages/blog.html"]):
+              html, matches = re.subn(
+                  r'(id="visitor-count">)[0-9,]+(</span>)',
+                  lambda match: match[1] + count + match[2],
+                  path.read_text(encoding="utf-8"),
+              )
+              if matches != 1:
+                  raise ValueError(f"Missing or duplicate visitor counter in {path}")
+              path.write_text(html, encoding="utf-8")
+          PY
+      - name: Publish changed totals
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- index.html pages/blog.html
+          git commit -m "Refresh verified visitor total"
+          git push
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent

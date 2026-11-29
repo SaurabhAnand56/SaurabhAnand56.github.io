@@ -96,7 +96,7 @@ async function initVisitorCounter() {
       el.textContent = count;
     }
   } catch {
-    // Keep the direct link to the public counter when the browser blocks the request.
+    // Keep the last published total when the browser blocks GoatCounter.
   }
 }
 
