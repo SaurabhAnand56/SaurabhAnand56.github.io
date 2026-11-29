@@ -77,14 +77,14 @@ function initReveal() {
 const GOATCOUNTER_SITE_CODE = 'saurabhanand';
 
 async function initVisitorCounter() {
-  if (!GOATCOUNTER_SITE_CODE || location.hostname !== 'saurabhanand56.github.io') return;
-
   const origin = 'https://' + GOATCOUNTER_SITE_CODE + '.goatcounter.com';
-  const script = document.createElement('script');
-  script.async = true;
-  script.src = 'https://gc.zgo.at/count.js';
-  script.dataset.goatcounter = origin + '/count';
-  document.head.appendChild(script);
+  if (location.hostname === 'saurabhanand56.github.io') {
+    const script = document.createElement('script');
+    script.async = true;
+    script.src = 'https://gc.zgo.at/count.js';
+    script.dataset.goatcounter = origin + '/count';
+    document.head.appendChild(script);
+  }
 
   const el = document.getElementById('visitor-count');
   if (!el) return;
@@ -94,10 +94,9 @@ async function initVisitorCounter() {
     const { count } = await response.json();
     if (typeof count === 'string' && /\d/.test(count)) {
       el.textContent = count;
-      el.parentElement.hidden = false;
     }
   } catch {
-    // The footer stays hidden if the service is unavailable.
+    // Keep the direct link to the public counter when the browser blocks the request.
   }
 }
 
