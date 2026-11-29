@@ -102,47 +102,51 @@ async function initVisitorCounter() {
 
 /* ── BLOG FILTER ── */
 function initBlogFilter() {
-  const btns = document.querySelectorAll('.filt-btn');
-  const items = document.querySelectorAll('.blog-item');
-  if (!btns.length) return;
+  const filters = document.querySelectorAll('.blog-filters .filt-btn');
+  if (!filters.length) return;
 
-  const updateFirstVisible = () => {
-    let firstVisibleFound = false;
-    items.forEach(item => {
-      if (item.style.display === 'none') {
-        item.classList.remove('first-visible');
-      } else if (!firstVisibleFound) {
-        item.classList.add('first-visible');
-        firstVisibleFound = true;
-      } else {
-        item.classList.remove('first-visible');
-      }
+  const posts = Array.from(document.querySelectorAll('.blog-item'));
+  const pager = document.getElementById('blog-pagination');
+  const previous = pager.querySelector('[data-previous]');
+  const next = pager.querySelector('[data-next]');
+  const pageSize = 10;
+  let matches = posts;
+  let page = 1;
+
+  function render() {
+    const pageCount = Math.ceil(matches.length / pageSize);
+    const start = (page - 1) * pageSize;
+    const visible = matches.slice(start, start + pageSize);
+    posts.forEach(post => {
+      post.hidden = !visible.includes(post);
+      post.classList.toggle('first-visible', post === visible[0]);
     });
-  };
+    document.getElementById('post-count').textContent = matches.length;
+    document.getElementById('empty-state').style.display = matches.length ? 'none' : 'block';
+    pager.hidden = pageCount < 2;
+    previous.disabled = page === 1;
+    next.disabled = page >= pageCount;
+    pager.querySelector('[role="status"]').textContent = pageCount ? `Page ${page} of ${pageCount}` : '';
+  }
 
-  updateFirstVisible();
+  function changePage(step) {
+    page += step;
+    render();
+    matches[(page - 1) * pageSize].focus();
+  }
 
-  btns.forEach(btn => {
-    btn.addEventListener('click', () => {
-      btns.forEach(b => b.classList.remove('on'));
-      btn.classList.add('on');
-      const cat = btn.dataset.cat;
-      items.forEach(item => {
-        item.style.display = (cat === 'all' || item.dataset.cat === cat) ? '' : 'none';
-      });
-      updateFirstVisible();
-      // update count
-      const countEl = document.getElementById('post-count');
-      const emptyEl = document.getElementById('empty-state');
-      if (countEl) {
-        setTimeout(() => {
-          const visible = [...items].filter(i => i.style.display !== 'none').length;
-          countEl.textContent = visible;
-          if (emptyEl) emptyEl.style.display = visible === 0 ? 'block' : 'none';
-        }, 10);
-      }
+  previous.addEventListener('click', () => changePage(-1));
+  next.addEventListener('click', () => changePage(1));
+  filters.forEach(filter => filter.addEventListener('click', () => {
+    filters.forEach(button => {
+      button.classList.toggle('on', button === filter);
+      button.setAttribute('aria-pressed', String(button === filter));
     });
-  });
+    matches = posts.filter(post => filter.dataset.cat === 'all' || post.dataset.cat === filter.dataset.cat);
+    page = 1;
+    render();
+  }));
+  render();
 }
 
 /* ── POST IMAGE LIGHTBOX ── */

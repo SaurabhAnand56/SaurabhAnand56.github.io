@@ -470,6 +470,11 @@ footer{border-top:1px solid var(--border);padding:40px 0;margin-top:40px}
   background:var(--text);color:var(--bg);border-color:var(--text);
 }
 .blog-list{display:flex;flex-direction:column}
+.blog-item[hidden]{display:none}
+.blog-item{scroll-margin-top:80px}
+.blog-pagination:not([hidden]){display:flex;align-items:center;justify-content:center;gap:16px;margin-top:24px;font:12px var(--f-mono);color:var(--text2)}
+.blog-pagination button{padding:8px 14px;border:1px solid var(--border);border-radius:100px;background:var(--surface);color:var(--text);font:inherit;cursor:pointer}
+.blog-pagination button:disabled{opacity:.45;cursor:default}
 .blog-item{
   display:flex;align-items:flex-start;
   justify-content:space-between;
