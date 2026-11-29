@@ -232,7 +232,7 @@ body::after{
 }
 
 /* ── HERO ── */
-.hero{padding:108px 0 56px}
+.hero{padding:108px 0 24px}
 .hero-top{
   display:flex;align-items:flex-start;
   justify-content:space-between;gap:20px;
@@ -286,6 +286,7 @@ body::after{
   color:var(--text);letter-spacing:-.4px;margin-bottom:20px;
 }
 .sec-divider{height:1px;background:var(--border);margin:56px 0}
+.hero + .wrap .sec-divider:first-child{margin:16px 0 32px}
 
 /* ── SKILLS ── */
 .skills-wrap{display:flex;flex-wrap:wrap;gap:7px}

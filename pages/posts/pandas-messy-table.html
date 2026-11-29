@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pandas for Beginners: From a Messy Table to a First Insight — Saurabh</title>
+  <meta name="description" content="Count the missing value alongside the mean. Turning it into zero would change the question." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../css/style.css" />
+  <link rel="stylesheet" href="../../css/post.css" />
+  <script>(function(){const t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t);})();</script>
+  <link rel="canonical" href="https://saurabhanand56.medium.com/pandas-for-beginners-from-a-messy-table-to-a-first-insight-351424e0cebf" />
+</head>
+<body>
+
+<!-- TOP NAV -->
+<nav class="top-nav" id="top-nav">
+  <div class="wrap nav-row">
+    <a href="../../index.html" class="nav-logo" title="Home" aria-label="Home">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+    </a>
+    <button class="nav-btn nav-theme-mobile" onclick="toggleTheme()" title="Toggle theme"><span class="theme-icon"></span></button>
+    <button class="nav-toggle" id="nav-toggle" aria-label="Open menu" aria-expanded="false"><span></span></button>
+    <div class="nav-right">
+      <a href="../blog.html" class="nav-link active">Blog</a>
+      <a href="../../index.html#projects" class="nav-link">Projects</a>
+      <a href="../../index.html#contact" class="nav-link">Contact</a>
+      <a href="../cli.html" class="nav-link" style="font-family:var(--f-mono);font-size:12px">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="m8 5-1.5 1.5L11 11l-4.5 4.5L8 17l6-6z"/><path d="M13 15h6v2h-6z"/></svg>CLI
+      </a>
+      <button class="nav-search-btn" data-search-trigger title="Search (⌘K)">
+        <svg viewBox="0 0 24 24"><path d="M21 21l-4.35-4.35M16.65 16.65A7.5 7.5 0 1 0 2 9.5a7.5 7.5 0 0 0 14.65 7.15z" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+        Search <span class="nav-search-kbd">⌘K</span>
+      </button>
+      <button class="nav-btn" onclick="toggleTheme()" title="Toggle theme"><span class="theme-icon"></span></button>
+    </div>
+  </div>
+  <div class="mobile-nav-panel" id="mobile-nav-panel" aria-hidden="true">
+    <a href="../blog.html" class="nav-link active">Blog</a>
+    <a href="../../index.html#projects" class="nav-link">Projects</a>
+    <a href="../../index.html#contact" class="nav-link">Contact</a>
+    <a href="../cli.html" class="nav-link" style="font-family:var(--f-mono);font-size:12px">CLI</a>
+    <button class="nav-search-btn" data-search-trigger>Search <span class="nav-search-kbd">⌘K</span></button>
+  </div>
+</nav>
+
+<!-- POST CONTENT -->
+<main class="post-main">
+  <div class="post-wrap">
+
+    <!-- BACK LINK -->
+    <a href="../blog.html" class="post-back">
+      <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+      Back to Blog
+    </a>
+
+    <!-- POST HEADER -->
+    <header class="post-header">
+      <span class="post-cat">Data Science</span>
+      <h1 class="post-title">Pandas for Beginners: From a Messy Table to a First Insight</h1>
+      <div class="post-meta">
+        <span>Oct 10, 2026</span>
+        <span class="post-meta-dot">·</span>
+        <span>8 min read</span>
+        <span class="post-meta-dot">·</span>
+        <span>Saurabh</span>
+      </div>
+    </header>
+
+    <!-- POST BODY -->
+    <article class="post-body">
+      <p><em>A small, hypothetical orders dataset taken through load, inspect, clean, filter and groupby, with every output checked.</em></p>
+      <p>Suppose someone hands you a file of customer orders and asks one simple question: which city brings in the most revenue?</p>
+      <p>It sounds like a one-line answer. But open almost any real table and the first problems show up fast. The same city is spelled three ways. One row appears twice. A quantity is missing. Dates are stored as plain text. If you just add things up, you get an answer, and it’s quietly wrong.</p>
+      <p>That gap between <em>having data</em> and <em>trusting an answer from it</em> is where pandas earns its place. This post walks through the core pandas workflow on one small dataset: load it, inspect it, clean it, filter it, and group it. Every number you’ll see was produced by running the code, and the data is hypothetical, made up to show the steps.</p>
+      <figure class="post-img-wrap"><img alt="The pandas workflow." class="post-img" loading="lazy" src="https://cdn-images-1.medium.com/max/1024/1*_btioWp9LCcnQ_AvqVa8uQ.png"/><figcaption class="post-img-caption"><em>The pandas workflow.</em></figcaption></figure>
+      <h2>What happened to the missing sale?</h2>
+      <p>A shop records three sales amounts as text. One amount is the word pending. Before reporting the average, what should count as a completed sale?</p>
+      <figure class="post-img-wrap"><img alt="Raw values: “120”, “pending”, “180”; Numeric conversion: 120, missing, 180; Mean of known sales: 300 / 2 = 150" class="post-img" src="../../assets/pandas-messy-table.svg"/><figcaption class="post-img-caption">Count the missing value alongside the mean. Turning it into zero would change the question.</figcaption></figure>
+      <h2>Why pandas?</h2>
+      <p>pandas is a Python library for working with tables. Its main object, the DataFrame, is a table with labelled rows and columns, a bit like a spreadsheet you control with code. A single column is a Series.</p>
+      <p>The real benefit isn’t speed. It’s that every step is written down. Instead of clicking through a spreadsheet and hoping you remember what you changed, you get a script that anyone can re-run and check.</p>
+      <h2>Meet the dataset</h2>
+      <p>Here are 12 hypothetical orders. I made the data a little messy on purpose, because that’s what real data tends to be.</p>
+      <pre><code>import pandas as pd
+import numpy as np
+
+orders = pd.DataFrame({
+    'order_id':   [101, 102, 103, 104, 104, 105, 106, 107, 108, 109, 110, 111],
+    'city':       ['Hyderabad', 'hyderabad ', 'Mumbai', 'Delhi', 'Delhi', 'Mumbai',
+                   'DELHI', 'Hyderabad', 'Mumbai', 'Delhi', 'Hyderabad', 'Mumbai'],
+    'category':   ['Books', 'Electronics', 'Books', 'Clothing', 'Clothing', 'Electronics',
+                   'Books', 'Clothing', 'Electronics', 'Books', 'Electronics', 'Clothing'],
+    'quantity':   [2, 1, 3, 2, 2, np.nan, 4, 1, 2, 5, 1, 3],
+    'unit_price': [250, 12000, 300, 800, 800, 15000, 200, 1200, 9000, 150, 11000, 900],
+    'order_date': ['2026-09-01', '2026-09-01', '2026-09-02', '2026-09-03', '2026-09-03',
+                   '2026-09-04', '2026-09-05', '2026-09-06', '2026-09-07', '2026-09-08',
+                   '2026-09-09', '2026-09-10'],
+})</code></pre>
+      <p>In a real project you’d load a file with pd.read_csv('orders.csv'). Building the table in code just means you can copy this and get exactly the same results.</p>
+      <h2>Step 1: Inspect before you touch anything</h2>
+      <p>The most useful habit I can suggest is to look at the data before changing it. A few short commands tell you most of what you need.</p>
+      <pre><code>print(orders.shape)
+print(orders.head(3))</code></pre>
+      <pre><code>(12, 6)
+   order_id        city     category  quantity  unit_price  order_date
+0       101   Hyderabad        Books       2.0         250  2026-09-01
+1       102  hyderabad   Electronics       1.0       12000  2026-09-01
+2       103      Mumbai        Books       3.0         300  2026-09-02</code></pre>
+      <p>shape gives rows and columns: 12 rows, 6 columns. head() shows the first few rows. Already something looks off in row 1: the city is hyderabad in lowercase with a trailing space.</p>
+      <p>Next, check for missing values and duplicates:</p>
+      <pre><code>print(orders.isna().sum())
+print(orders.duplicated().sum())</code></pre>
+      <p>isna().sum() reports exactly one missing value, in quantity. duplicated().sum() returns 1: order 104 appears twice.</p>
+      <p>Finally, summary statistics for the numeric columns:</p>
+      <pre><code>print(orders[['quantity', 'unit_price']].describe())</code></pre>
+      <pre><code>quantity    unit_price
+count  11.000000     12.000000
+mean    2.363636   4300.000000
+std     1.286291   5663.800523
+min     1.000000    150.000000
+25%     1.500000    287.500000
+50%     2.000000    850.000000
+75%     3.000000   9500.000000
+max     5.000000  15000.000000</code></pre>
+      <p>Notice count is 11 for quantity and 12 for unit price. That gap is the missing value, caught without scanning rows by eye. Also notice the unit_price mean (4,300) is far above its median (850). A few expensive items pull the average up, which is the same lesson as the mean-versus-median point from my statistics post.</p>
+      <p>One small thing: if you run orders.dtypes, text columns show as object in older pandas versions and as str in newer ones. Both mean text. Importantly, order_date is text, not a real date.</p>
+      <figure class="post-img-wrap"><img alt="Inspect before you touch anything." class="post-img" loading="lazy" src="https://cdn-images-1.medium.com/max/1024/1*1SBUWQFwgmv7cx-IjoKocQ.png"/><figcaption class="post-img-caption"><em>Inspect before you touch anything.</em></figcaption></figure>
+      <h2>Step 2: Clean the data</h2>
+      <p>Now we fix what the inspection found. I start by making a copy so the raw data stays untouched.</p>
+      <pre><code>df = orders.drop_duplicates().copy()
+print(df.shape)   # (11, 6)</code></pre>
+      <p>The duplicate is gone: 12 rows became 11. Now the city names. Before cleaning, counting them gives five different labels for three cities:</p>
+      <pre><code>print(df['city'].value_counts())</code></pre>
+      <pre><code>city
+Mumbai       4
+Hyderabad    3
+Delhi        2
+hyderabad    1
+DELHI        1</code></pre>
+      <p>Strip the stray spaces and standardize the capitalization:</p>
+      <pre><code>df['city'] = df['city'].str.strip().str.title()
+print(df['city'].value_counts())</code></pre>
+      <pre><code>city
+Hyderabad    4
+Mumbai       4
+Delhi        3</code></pre>
+      <p>Three cities, as there should be. If we had grouped before cleaning, the ‘DELHI’ and ‘hyderabad ‘ rows would have been counted as separate cities.</p>
+      <p>Next, the missing quantity. One simple option is to fill it with the median:</p>
+      <pre><code>median_qty = df['quantity'].median()    # 2.0
+df['quantity'] = df['quantity'].fillna(median_qty)</code></pre>
+      <p>I want to be upfront that this is a <em>choice</em>, not a fact. The missing value belongs to order 105, a 15,000-rupee item, so guessing 2 units adds 30,000 to the total. I’ll come back to how much that matters at the end.</p>
+      <p>Finally, convert the dates from text to real dates, and create a revenue column:</p>
+      <pre><code>df['order_date'] = pd.to_datetime(df['order_date'])
+df['revenue'] = df['quantity'] * df['unit_price']
+print(df['revenue'].sum())   # 79450.0</code></pre>
+      <p>Total revenue across the 11 unique orders is 79,450. With real dates, you can now use tools like df['order_date'].dt.day_name() for time-based questions.</p>
+      <figure class="post-img-wrap"><img alt="Messy to clean." class="post-img" loading="lazy" src="https://cdn-images-1.medium.com/max/1024/1*evwYMQVS0gNnmmtOTZpxjg.png"/><figcaption class="post-img-caption"><em>Messy to clean.</em></figcaption></figure>
+      <h2>Step 3: Filter the rows you care about</h2>
+      <p>Filtering in pandas means building a True/False condition and using it to select rows. Say we want orders worth more than 10,000:</p>
+      <pre><code>big = df[df['revenue'] &gt; 10000]
+print(big[['order_id', 'city', 'category', 'revenue']])</code></pre>
+      <pre><code>order_id       city     category  revenue
+1        102  Hyderabad  Electronics  12000.0
+5        105     Mumbai  Electronics  30000.0
+8        108     Mumbai  Electronics  18000.0
+10       110  Hyderabad  Electronics  11000.0</code></pre>
+      <p>Four orders, and every one of them is Electronics. To combine conditions, use &amp; for and, | for or, and put each condition in parentheses:</p>
+      <pre><code>mumbai_big = df[(df['city'] == 'Mumbai') &amp; (df['revenue'] &gt; 10000)]</code></pre>
+      <p>That returns orders 105 and 108. The parentheses matter, because without them Python reads the operators in the wrong order and raises an error. The same first filter can also be written as df.query('revenue &gt; 10000'), which some people find easier to read.</p>
+      <h2>Step 4: Group and summarize</h2>
+      <p>Now the original question: which city brings in the most revenue? groupby splits the rows into groups, applies a calculation to each, and combines the results.</p>
+      <pre><code>by_city = (df.groupby('city')['revenue']
+             .agg(['count', 'sum', 'mean'])
+             .sort_values('sum', ascending=False))
+print(by_city)</code></pre>
+      <pre><code>count      sum     mean
+city
+Mumbai         4  51600.0  12900.0
+Hyderabad      4  24700.0   6175.0
+Delhi          3   3150.0   1050.0</code></pre>
+      <p>Mumbai leads with 51,600 in revenue, ahead of Hyderabad at 24,700 and Delhi at 3,150. The three totals add up to 79,450, matching the overall total, which is a quick sanity check worth doing.</p>
+      <p>You can name the outputs with <em>named aggregation</em>, which also reads well. Here it is by category:</p>
+      <pre><code>by_cat = (df.groupby('category')
+            .agg(orders=('order_id', 'count'), revenue=('revenue', 'sum'))
+            .sort_values('revenue', ascending=False))
+print(by_cat)</code></pre>
+      <pre><code>orders  revenue
+category
+Electronics       4  71000.0
+Clothing          3   5500.0
+Books             4   2950.0</code></pre>
+      <p>Electronics accounts for 71,000 of 79,450, about 89.4% of revenue, from only 4 of the 11 orders.</p>
+      <h2>How much did my guess matter?</h2>
+      <p>Remember the missing quantity I filled with 2? Let’s test how sensitive the answer is. If the true quantity had been 1 instead:</p>
+      <pre><code>alt = df.copy()
+alt.loc[alt['order_id'] == 105, 'quantity'] = 1
+alt['revenue'] = alt['quantity'] * alt['unit_price']
+print(alt.groupby('city')['revenue'].sum().sort_values(ascending=False))</code></pre>
+      <pre><code>city
+Mumbai       36600.0
+Hyderabad    24700.0
+Delhi         3150.0</code></pre>
+      <p>Mumbai’s total drops from 51,600 to 36,600, but it’s still first. So the <em>ranking</em> survives this particular uncertainty, even though the exact total doesn’t. That’s a more honest way to report the result: Mumbai leads, and the size of its lead depends on one missing value.</p>
+      <p>And one more caution: this is 11 orders. Patterns in a dataset this small are good for learning the tools, not for drawing business conclusions.</p>
+      <figure class="post-img-wrap"><img alt="Filter and groupby." class="post-img" loading="lazy" src="https://cdn-images-1.medium.com/max/1024/1*Fcekmq-zViE0aGe4_BT91w.png"/><figcaption class="post-img-caption"><em>Filter and groupby.</em></figcaption></figure>
+      <h2>A quick reference</h2>
+      <figure class="post-img-wrap"><img alt="A quick reference Table" class="post-img" loading="lazy" src="https://cdn-images-1.medium.com/max/768/1*2y7JEBDlB-h-VhcHWw_QEw.png"/><figcaption class="post-img-caption">A quick reference Table</figcaption></figure>
+      <h2>Common mistakes to avoid</h2>
+      <p>1. Cleaning before inspecting. If you don’t look first, you don’t know what needs fixing. Inspect, then clean.</p>
+      <p>2. Overwriting your raw data. Work on a .copy() so you can always go back and compare. It also helps avoid pandas' SettingWithCopyWarning, which appears when you modify what might be a view of another table.</p>
+      <p>3. Forgetting parentheses with &amp; and |. Each condition needs its own brackets, or you'll get an error or a wrong result.</p>
+      <p>4. Filling or dropping missing values without thinking. fillna and dropna are decisions. Ask why the value is missing and how much it could change the answer, as we did above.</p>
+      <p>5. Ignoring data types. A date stored as text sorts alphabetically and can’t be used for date arithmetic. Check dtypes early.</p>
+      <p>6. Trusting a groupby without a sanity check. Compare the group totals with the overall total. If they don’t match, something went wrong, often a hidden duplicate or a mis-spelled category.</p>
+      <h2>Conclusion</h2>
+      <p>The workflow itself is short: inspect, clean, filter, group. What took the time was noticing what was wrong with the data before trusting any total.</p>
+      <p>The habit I’d suggest from all this is to check the data before and after every change. Compare shapes, compare totals, and be clear about which numbers rest on a guess. pandas makes the steps easy to write down, but it doesn’t decide whether the answer is trustworthy. That part is still the analyst’s job.</p>
+      <p>I’m still learning, and I’d like to hear which part of pandas you’re working on right now: cleaning, groupby, merging, something else? Tell me in the comments.</p>
+      <p><a href="https://saurabhanand56.medium.com/pandas-for-beginners-from-a-messy-table-to-a-first-insight-351424e0cebf">Read the original article on Medium</a></p>
+    </article>
+
+    <!-- READ NEXT -->
+    <section class="read-next">
+      <p class="read-next-label">Read next</p>
+      <div class="read-next-grid">
+        <a href="descriptive-and-inferential-statistics.html" class="read-next-card next"><span class="read-next-card-dir">Next article</span><span class="read-next-card-title">Whose average did you calculate?</span></a>
+      </div>
+    </section>
+
+    <!-- POST FOOTER -->
+    <div class="post-footer">
+      <a href="../blog.html" class="post-back">
+        <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+        Back to Blog
+      </a>
+    </div>
+
+  </div>
+</main>
+
+<!-- BOTTOM DOCK -->
+<nav class="dock" id="bottom-dock">
+  <button class="dock-btn" onclick="window.location.href='../../index.html'" title="Home">
+    <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+  </button>
+  <button class="dock-btn on" onclick="window.location.href='../blog.html'" title="Blog">
+    <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+  </button>
+  <button class="dock-btn" onclick="window.location.href='../../index.html#projects'" title="Projects">
+    <svg viewBox="0 0 24 24"><path d="M3 3h8v8H3zm10 0h8v8h-8zM3 13h8v8H3zm10 0h8v8h-8z"/></svg>
+  </button>
+  <div class="dock-sep"></div>
+  <button class="dock-btn" onclick="window.location.href='../cli.html'" title="CLI Mode">
+    <svg viewBox="0 0 24 24"><path d="m8 5-1.5 1.5L11 11l-4.5 4.5L8 17l6-6zm5 10h6v2h-6z"/></svg>
+  </button>
+  <button class="dock-btn" onclick="toggleTheme()" title="Toggle theme"><span class="theme-icon"></span></button>
+</nav>
+
+<!-- SEARCH SHORTCUT -->
+<button class="search-float-btn" data-search-trigger title="Search (⌘K)">
+  <svg viewBox="0 0 24 24"><path d="M21 21l-4.35-4.35M16.65 16.65A7.5 7.5 0 1 0 2 9.5a7.5 7.5 0 0 0 14.65 7.15z" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+  Search <span class="search-inp-kbd">⌘K</span>
+</button>
+
+<!-- SEARCH MODAL -->
+<div class="search-overlay" id="search-overlay">
+  <div class="search-box">
+    <div class="search-input-row">
+      <svg viewBox="0 0 24 24"><path d="M21 21l-4.35-4.35M16.65 16.65A7.5 7.5 0 1 0 2 9.5a7.5 7.5 0 0 0 14.65 7.15z" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+      <input id="search-inp" class="search-inp" type="text" placeholder="Type a command or search..." autocomplete="off" spellcheck="false" />
+      <button class="search-close-btn" type="button" aria-label="Close search">×</button>
+      <span class="search-inp-kbd">ESC</span>
+    </div>
+    <div class="search-results" id="search-results"></div>
+    <div class="search-footer">
+      <span class="search-footer-kbd">↑↓</span> navigate &nbsp;
+      <span class="search-footer-kbd">↵</span> select &nbsp;
+      <span class="search-footer-kbd">ESC</span> close
+    </div>
+  </div>
+</div>
+
+<!-- SCRIPTS -->
+<script src="../../js/main.js"></script>
+</body>
+</html>

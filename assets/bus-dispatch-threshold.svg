@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 250" role="img" aria-label="Two forecasts at the interchange" font-family="sans-serif">
+  <rect width="640" height="250" rx="16" fill="#11131c"/>
+  <text x="28" y="43" fill="#f2f2f5" font-size="24">Would the dispatcher send the spare?</text>
+  <text x="28" y="117" fill="#e4e6ed" font-size="20">Forecast A</text>
+  <text x="28" y="165" fill="#e4e6ed" font-size="20">Forecast B</text>
+  <text x="28" y="213" fill="#e4e6ed" font-size="20">Observed</text>
+  <path d="M164 110h280" stroke="#a1a2c5" stroke-width="14"/>
+  <path d="M164 158h360" stroke="#70d9ac" stroke-width="14"/>
+  <path d="M164 206h320" stroke="#85b5ef" stroke-width="14"/>
+  <path d="M464 85v143" stroke="#f1c280" stroke-width="3" stroke-dasharray="4 4"/>
+  <text x="464" y="77" text-anchor="middle" fill="#f1c280" font-size="18">75-rider trigger</text>
+  <g x="570" fill="#f2f2f5" font-size="21"><text x="565" y="117">70</text><text x="565" y="165">90</text><text x="565" y="213">80</text></g>
+</svg>

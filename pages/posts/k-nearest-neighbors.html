@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ask your neighbours: how K-nearest neighbors guesses without learning anything — Saurabh</title>
+  <meta name="description" content="Uniform-weight KNN regression averages the neighbours. The choice of distance determines which flats count as similar." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../css/style.css" />
+  <link rel="stylesheet" href="../../css/post.css" />
+  <script>(function(){const t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t);})();</script>
+  <link rel="canonical" href="https://medium.com/data-science-collective/ask-your-neighbours-how-k-nearest-neighbors-guesses-without-learning-anything-95eb5a13a403" />
+</head>
+<body>
+
+<!-- TOP NAV -->
+<nav class="top-nav" id="top-nav">
+  <div class="wrap nav-row">
+    <a href="../../index.html" class="nav-logo" title="Home" aria-label="Home">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+    </a>
+    <button class="nav-btn nav-theme-mobile" onclick="toggleTheme()" title="Toggle theme"><span class="theme-icon"></span></button>
+    <button class="nav-toggle" id="nav-toggle" aria-label="Open menu" aria-expanded="false"><span></span></button>
+    <div class="nav-right">
+      <a href="../blog.html" class="nav-link active">Blog</a>
+      <a href="../../index.html#projects" class="nav-link">Projects</a>
+      <a href="../../index.html#contact" class="nav-link">Contact</a>
+      <a href="../cli.html" class="nav-link" style="font-family:var(--f-mono);font-size:12px">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="m8 5-1.5 1.5L11 11l-4.5 4.5L8 17l6-6z"/><path d="M13 15h6v2h-6z"/></svg>CLI
+      </a>
+      <button class="nav-search-btn" data-search-trigger title="Search (⌘K)">
+        <svg viewBox="0 0 24 24"><path d="M21 21l-4.35-4.35M16.65 16.65A7.5 7.5 0 1 0 2 9.5a7.5 7.5 0 0 0 14.65 7.15z" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+        Search <span class="nav-search-kbd">⌘K</span>
+      </button>
+      <button class="nav-btn" onclick="toggleTheme()" title="Toggle theme"><span class="theme-icon"></span></button>
+    </div>
+  </div>
+  <div class="mobile-nav-panel" id="mobile-nav-panel" aria-hidden="true">
+    <a href="../blog.html" class="nav-link active">Blog</a>
+    <a href="../../index.html#projects" class="nav-link">Projects</a>
+    <a href="../../index.html#contact" class="nav-link">Contact</a>
+    <a href="../cli.html" class="nav-link" style="font-family:var(--f-mono);font-size:12px">CLI</a>
+    <button class="nav-search-btn" data-search-trigger>Search <span class="nav-search-kbd">⌘K</span></button>
+  </div>
+</nav>
+
+<!-- POST CONTENT -->
+<main class="post-main">
+  <div class="post-wrap">
+
+    <!-- BACK LINK -->
+    <a href="../blog.html" class="post-back">
+      <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+      Back to Blog
+    </a>
+
+    <!-- POST HEADER -->
+    <header class="post-header">
+      <span class="post-cat">Data Science</span>
+      <h1 class="post-title">Ask your neighbours: how K-nearest neighbors guesses without learning anything</h1>
+      <div class="post-meta">
+        <span>Oct 12, 2026</span>
+        <span class="post-meta-dot">·</span>
+        <span>8 min read</span>
+        <span class="post-meta-dot">·</span>
+        <span>Saurabh</span>
+      </div>
+    </header>
+
+    <!-- POST BODY -->
+    <article class="post-body">
+      <h2>A story about a flat, a rent guess, and the one algorithm that works by simply looking around</h2>
+      <figure class="post-img-wrap"><img alt="" class="post-img" loading="lazy" src="https://cdn-images-1.medium.com/max/1024/1*uVcHwckZnsHG8ZXJP5fM5w.png"/></figure>
+      <p>Meera had just signed the lease on a new flat when her landlord sent a message: “Rent is 28,000. Fair price?”</p>
+      <p>She had no idea. She had lived in the city for three days. She didn’t know which streets were expensive, which buildings were new, or whether the 28,000 included parking.</p>
+      <p>So she did what most of us would do. She knocked on a few doors.</p>
+      <p>Flat 4B, two doors down: 26,000. The building across the road, same size: 29,000. A slightly bigger place around the corner: 31,000. Two more answers came in around 27,000.</p>
+      <p>She never opened a spreadsheet. She never fitted a line through anything. She simply asked the people living closest to her and averaged what they said.</p>
+      <p>Without knowing it, Meera had just run a machine learning algorithm. It’s called <strong>K-nearest neighbors</strong>, KNN for short, and it might be the most human idea in the whole field.</p>
+      <p><em>Meera is an invented example. I made her up to explain the idea, and the numbers are illustrative.</em></p>
+      <h2>What would a similar flat rent for?</h2>
+      <p>A flat comes on the market without a price. Three nearby flats of similar size rent for ₹18,000, ₹20,000, and ₹22,000. How far can those three observations get you?</p>
+      <figure class="post-img-wrap"><img alt="Choose k: 3 comparable flats; Add monthly rents: 18k + 20k + 22k; Estimate the rent: 60k / 3 = 20k" class="post-img" src="../../assets/k-nearest-neighbors.svg"/><figcaption class="post-img-caption">Uniform-weight KNN regression averages the neighbours. The choice of distance determines which flats count as similar.</figcaption></figure>
+      <h2>The whole idea in one sentence</h2>
+      <p>To predict something about a new thing, find the K most similar things you already know about and let them decide.</p>
+      <p>That’s it. K is just how many neighbours you ask. If K is 5, you ask five. If the question is “which category?”, they vote. If the question is “what number?”, like rent, you average their answers.</p>
+      <figure class="post-img-wrap"><img alt="The four steps. Notice that nothing here looks like “training”." class="post-img" loading="lazy" src="https://cdn-images-1.medium.com/max/1024/1*NxKzAkYF40Is9QUEIOPJHA.png"/><figcaption class="post-img-caption"><em>The four steps. Notice that nothing here looks like “training”.</em></figcaption></figure>
+      <p>Here is the part that surprised me when I first learned it. KNN doesn’t really train. Most algorithms study the data, build a rule, and then throw the data away. KNN keeps everything. When a new question arrives, it goes back to the whole pile and looks around. People call this a <strong>lazy learner</strong>, which sounds like an insult but is closer to “does all its work at the last minute”.</p>
+      <p>I’m learning data science one step at a time, and KNN is a great algorithm to learn from because you can picture exactly what it’s doing. Many models feel like a sealed box: data goes in, an answer comes out, and you take it on trust. KNN has no sealed box. It looks at the closest examples and goes with the majority, the same way Meera did.</p>
+      <p>So for this article I didn’t just read about it. I ran the experiments myself, changed K, switched scaling on and off, and watched what happened. Two of the results are worth a closer look, and I’ll show you both.</p>
+      <h2>What “closest” actually means</h2>
+      <p>Meera measured closeness in metres. A computer needs a number, so it measures distance between rows of data.</p>
+      <p>For two points with two features, you can draw a straight line between them and measure it. That’s <strong>Euclidean distance</strong>, and it’s the default in most libraries:</p>
+      <pre><code>distance = sqrt( (x1 - x2)^2 + (y1 - y2)^2 )</code></pre>
+      <p>With more features you just add more terms under the square root. Ten features, ten terms. The idea doesn’t change.</p>
+      <p>There are other options, such as Manhattan distance (walking along a grid, like city blocks) and cosine distance (comparing direction rather than size). But if you’re starting out, Euclidean is a perfectly good place to stay.</p>
+      <h2>Watch the vote change as K grows</h2>
+      <p>This is the part I wanted to see with my own eyes, so I made a small animation. The white star is a new point. As K grows, it asks more neighbours, and the vote can shift.</p>
+      <figure class="post-img-wrap"><img alt="At K = 1 a single neighbour decides everything. By K = 15 the circle has reached a different group and the vote splits three ways." class="post-img" loading="lazy" src="https://cdn-images-1.medium.com/max/700/1*rxD6ije5ESZIRNNewtkXFA.gif"/><figcaption class="post-img-caption"><em>At K = 1 a single neighbour decides everything. By K = 15 the circle has reached a different group and the vote splits three ways.</em></figcaption></figure>
+      <p>In my small made-up dataset the star flips its answer between K = 9 and K = 15. Nothing is wrong with the data. The star just sits on a boundary, and a bigger neighbourhood includes people from the next street over.</p>
+      <p>That’s the whole trade-off with K, so let’s look at it properly.</p>
+      <h2>Choosing K: small is jumpy, big is vague</h2>
+      <p>With K = 1, you trust one neighbour completely. If that neighbour happens to be an oddball, a mislabelled row or a freak outlier, you inherit their mistake.</p>
+      <p>With a very large K, you stop looking at your neighbourhood and start looking at the whole city. In the extreme, if K equals the size of your dataset, every prediction is just the most common class overall.</p>
+      <p>So the sweet spot is somewhere in between, and the honest way to find it is to try several values and measure. Here’s the code I used on scikit-learn’s built-in wine dataset (178 wines, 13 chemical measurements, 3 types):</p>
+      <pre><code>from sklearn.datasets import load_wine
+from sklearn.model_selection import cross_val_score
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+X, y = load_wine(return_X_y=True)
+for k in [1, 3, 5, 7, 9, 11, 15, 21, 31, 51]:
+    model = make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=k))
+    score = cross_val_score(model, X, y, cv=5).mean()
+    print(k, round(score, 3))</code></pre>
+      <figure class="post-img-wrap"><img alt="Five-fold cross-validated accuracy. Your numbers may differ slightly if you change the folds." class="post-img" loading="lazy" src="https://cdn-images-1.medium.com/max/1024/1*jgUvB6--naXaHqHDDJ6z6g.png"/><figcaption class="post-img-caption"><em>Five-fold cross-validated accuracy. Your numbers may differ slightly if you change the folds.</em></figcaption></figure>
+      <p>I expected a dramatic peak. There isn’t one. K = 1 scores 95.0%, K = 7 reaches 96.7%, and everything from 7 up to 51 stays within about 1.2 points of that. On this dataset, K barely matters once it isn’t tiny.</p>
+      <p>That’s a useful lesson on its own. Don’t agonise over the perfect K. Pick a reasonable odd number, check a handful of values with cross-validation, and move on. (Odd numbers help because they avoid ties in a two-class vote.)</p>
+      <h2>The mistake that cost 15 points of accuracy</h2>
+      <p>Here’s what actually mattered in my experiment, and it wasn’t K.</p>
+      <p>Look at two columns in the wine data. One is proline, which ranges over about 1,400 units. Another is nonflavanoid_phenols, which ranges over about 0.5. KNN uses raw distance, so a difference of 300 in proline completely drowns out a difference of 0.3 in phenols. The algorithm isn't ignoring the quiet features on purpose. It just can't hear them.</p>
+      <p>The fix is to <strong>scale</strong> the features so they’re on a comparable footing. Here’s the comparison, with K fixed at 5:</p>
+      <pre><code>from sklearn.model_selection import train_test_split
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.25, random_state=42, stratify=y
+)
+raw = KNeighborsClassifier(n_neighbors=5).fit(X_train, y_train)
+scaled = make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=5))
+scaled.fit(X_train, y_train)
+print("raw:   ", raw.score(X_test, y_test))
+print("scaled:", scaled.score(X_test, y_test))</code></pre>
+      <p>The result was 77.8% without scaling and 93.3% with it. Same data, same K, same algorithm. One line of preprocessing.</p>
+      <figure class="post-img-wrap"><img alt="This is a single train/test split, so treat the exact gap as an illustration rather than a law. The direction, though, shows up reliably on data like this." class="post-img" loading="lazy" src="https://cdn-images-1.medium.com/max/1024/1*VkyXBwEIyJO8UOF_MDhfWg.png"/><figcaption class="post-img-caption"><em>This is a single train/test split, so treat the exact gap as an illustration rather than a law. The direction, though, shows up reliably on data like this.</em></figcaption></figure>
+      <p>Putting StandardScaler inside a pipeline matters too. It makes sure the scaler learns its averages from the training data only, so nothing from the test set leaks in.</p>
+      <p>If you remember one thing from this article, remember this: <strong>with KNN, scale your features first.</strong></p>
+      <h2>Where KNN struggles</h2>
+      <p>I don’t want to oversell it, so here’s where it gets uncomfortable.</p>
+      <p><strong>It gets slow with lots of data.</strong> Every prediction compares the new point against stored examples. With a few hundred rows, you won’t notice. With millions, you will. Libraries use tricks like KD-trees to speed this up, but the basic cost remains.</p>
+      <p><strong>It suffers when there are too many features.</strong> This is often called the curse of dimensionality. As you add more and more columns, the space gets so large that points stop being meaningfully “near” each other. Everyone ends up roughly equally far away, and “nearest” loses its meaning.</p>
+      <p><strong>It treats every feature as equally important.</strong> If three columns matter and thirty are noise, the noise still counts towards distance. KNN has no built-in way to learn which features deserve more attention.</p>
+      <p><strong>It needs memory.</strong> Because it keeps the whole dataset, a big model is literally a big file.</p>
+      <p>None of this makes KNN bad. It makes it a tool with a specific shape: great for small, clean, well-scaled data, and a strong baseline to beat before you reach for something heavier.</p>
+      <h2>When I would reach for it</h2>
+      <ul><li>As a <strong>baseline</strong>. If a fancy model can’t beat KNN, the fancy model isn’t earning its complexity.</li><li>When the data is <strong>small and low-dimensional</strong>.</li><li>When you want to <strong>explain a prediction easily</strong>. “These five similar cases voted this way” is a sentence anyone can follow, which is rare in machine learning.</li></ul>
+      <h2>Back to Meera</h2>
+      <p>Meera paid 28,000. Her neighbours’ answers averaged out to about 28,000 too, so the landlord wasn’t cheating her. She learned that in an afternoon, with no model and no code.</p>
+      <p>That’s what I like most about KNN. Behind the distance formulas and the scaling, it’s the same instinct we use every day: when you don’t know, look at what’s closest to you, and trust the pattern.</p>
+      <p><em>If you’re also learning data science in public, follow along for more beginner-friendly breakdowns.</em></p>
+      <h2>Resources</h2>
+      <ul><li>scikit-learn documentation, Nearest Neighbors: <a href="https://scikit-learn.org/stable/modules/neighbors.html">https://scikit-learn.org/stable/modules/neighbors.html</a></li><li>Wine dataset, UCI Machine Learning Repository: <a href="https://archive.ics.uci.edu/dataset/109/wine">https://archive.ics.uci.edu/dataset/109/wine</a></li><li>T. Cover and P. Hart, “Nearest neighbor pattern classification”, IEEE Transactions on Information Theory, 1967 (the classic paper behind the idea)</li></ul>
+      <p><a href="https://medium.com/data-science-collective/ask-your-neighbours-how-k-nearest-neighbors-guesses-without-learning-anything-95eb5a13a403">Read the original article on Medium</a></p>
+    </article>
+
+    <!-- READ NEXT -->
+    <section class="read-next">
+      <p class="read-next-label">Read next</p>
+      <div class="read-next-grid">
+        <a href="bag-of-words-and-tfidf.html" class="read-next-card next"><span class="read-next-card-dir">Next article</span><span class="read-next-card-title">Which word helps identify a review?</span></a>
+      </div>
+    </section>
+
+    <!-- POST FOOTER -->
+    <div class="post-footer">
+      <a href="../blog.html" class="post-back">
+        <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+        Back to Blog
+      </a>
+    </div>
+
+  </div>
+</main>
+
+<!-- BOTTOM DOCK -->
+<nav class="dock" id="bottom-dock">
+  <button class="dock-btn" onclick="window.location.href='../../index.html'" title="Home">
+    <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+  </button>
+  <button class="dock-btn on" onclick="window.location.href='../blog.html'" title="Blog">
+    <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+  </button>
+  <button class="dock-btn" onclick="window.location.href='../../index.html#projects'" title="Projects">
+    <svg viewBox="0 0 24 24"><path d="M3 3h8v8H3zm10 0h8v8h-8zM3 13h8v8H3zm10 0h8v8h-8z"/></svg>
+  </button>
+  <div class="dock-sep"></div>
+  <button class="dock-btn" onclick="window.location.href='../cli.html'" title="CLI Mode">
+    <svg viewBox="0 0 24 24"><path d="m8 5-1.5 1.5L11 11l-4.5 4.5L8 17l6-6zm5 10h6v2h-6z"/></svg>
+  </button>
+  <button class="dock-btn" onclick="toggleTheme()" title="Toggle theme"><span class="theme-icon"></span></button>
+</nav>
+
+<!-- SEARCH SHORTCUT -->
+<button class="search-float-btn" data-search-trigger title="Search (⌘K)">
+  <svg viewBox="0 0 24 24"><path d="M21 21l-4.35-4.35M16.65 16.65A7.5 7.5 0 1 0 2 9.5a7.5 7.5 0 0 0 14.65 7.15z" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+  Search <span class="search-inp-kbd">⌘K</span>
+</button>
+
+<!-- SEARCH MODAL -->
+<div class="search-overlay" id="search-overlay">
+  <div class="search-box">
+    <div class="search-input-row">
+      <svg viewBox="0 0 24 24"><path d="M21 21l-4.35-4.35M16.65 16.65A7.5 7.5 0 1 0 2 9.5a7.5 7.5 0 0 0 14.65 7.15z" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+      <input id="search-inp" class="search-inp" type="text" placeholder="Type a command or search..." autocomplete="off" spellcheck="false" />
+      <button class="search-close-btn" type="button" aria-label="Close search">×</button>
+      <span class="search-inp-kbd">ESC</span>
+    </div>
+    <div class="search-results" id="search-results"></div>
+    <div class="search-footer">
+      <span class="search-footer-kbd">↑↓</span> navigate &nbsp;
+      <span class="search-footer-kbd">↵</span> select &nbsp;
+      <span class="search-footer-kbd">ESC</span> close
+    </div>
+  </div>
+</div>
+
+<!-- SCRIPTS -->
+<script src="../../js/main.js"></script>
+</body>
+</html>

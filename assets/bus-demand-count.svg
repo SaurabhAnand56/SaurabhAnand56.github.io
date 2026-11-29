@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 250" role="img" aria-label="Boardings and unmet demand" font-family="sans-serif">
+  <rect width="640" height="250" rx="16" fill="#11131c"/>
+  <text x="30" y="44" fill="#f2f2f5" font-size="24">One stop, 26 people waiting</text>
+  <rect x="28" y="72" width="355" height="105" rx="24" fill="#192d2a" stroke="#70d9ac"/>
+  <path d="M412 71v112" stroke="#72758a" stroke-dasharray="4 5"/>
+  <circle cx="65" cy="110" r="8" fill="#70d9ac"/>
+  <circle cx="92" cy="110" r="8" fill="#70d9ac"/>
+  <circle cx="119" cy="110" r="8" fill="#70d9ac"/>
+  <circle cx="146" cy="110" r="8" fill="#70d9ac"/>
+  <circle cx="173" cy="110" r="8" fill="#70d9ac"/>
+  <circle cx="200" cy="110" r="8" fill="#70d9ac"/>
+  <circle cx="227" cy="110" r="8" fill="#70d9ac"/>
+  <circle cx="254" cy="110" r="8" fill="#70d9ac"/>
+  <circle cx="281" cy="110" r="8" fill="#70d9ac"/>
+  <circle cx="308" cy="110" r="8" fill="#70d9ac"/>
+  <circle cx="65" cy="137" r="8" fill="#70d9ac"/>
+  <circle cx="92" cy="137" r="8" fill="#70d9ac"/>
+  <circle cx="119" cy="137" r="8" fill="#70d9ac"/>
+  <circle cx="146" cy="137" r="8" fill="#70d9ac"/>
+  <circle cx="173" cy="137" r="8" fill="#70d9ac"/>
+  <circle cx="200" cy="137" r="8" fill="#70d9ac"/>
+  <circle cx="227" cy="137" r="8" fill="#70d9ac"/>
+  <circle cx="254" cy="137" r="8" fill="#70d9ac"/>
+  <circle cx="281" cy="137" r="8" fill="#70d9ac"/>
+  <circle cx="308" cy="137" r="8" fill="#70d9ac"/>
+  <circle cx="465" cy="110" r="8" fill="#eab36e"/>
+  <circle cx="492" cy="110" r="8" fill="#eab36e"/>
+  <circle cx="519" cy="110" r="8" fill="#eab36e"/>
+  <circle cx="465" cy="137" r="8" fill="#eab36e"/>
+  <circle cx="492" cy="137" r="8" fill="#eab36e"/>
+  <circle cx="519" cy="137" r="8" fill="#eab36e"/>
+  <text x="32" y="215" font-size="21" fill="#70d9ac">20 board</text>
+  <text x="427" y="215" font-size="21" fill="#eab36e">6 still waiting</text>
+</svg>

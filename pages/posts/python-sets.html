@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Python Sets Tutorial: Create, Modify, and Master — Saurabh</title>
+  <meta name="description" content="Set intersection keeps a name only when it belongs to both sets." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../css/style.css" />
+  <link rel="stylesheet" href="../../css/post.css" />
+  <script>(function(){const t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t);})();</script>
+  <link rel="canonical" href="https://saurabhanand56.medium.com/python-sets-tutorial-create-modify-and-master-27dad6614409" />
+</head>
+<body>
+
+<!-- TOP NAV -->
+<nav class="top-nav" id="top-nav">
+  <div class="wrap nav-row">
+    <a href="../../index.html" class="nav-logo" title="Home" aria-label="Home">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+    </a>
+    <button class="nav-btn nav-theme-mobile" onclick="toggleTheme()" title="Toggle theme"><span class="theme-icon"></span></button>
+    <button class="nav-toggle" id="nav-toggle" aria-label="Open menu" aria-expanded="false"><span></span></button>
+    <div class="nav-right">
+      <a href="../blog.html" class="nav-link active">Blog</a>
+      <a href="../../index.html#projects" class="nav-link">Projects</a>
+      <a href="../../index.html#contact" class="nav-link">Contact</a>
+      <a href="../cli.html" class="nav-link" style="font-family:var(--f-mono);font-size:12px">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="m8 5-1.5 1.5L11 11l-4.5 4.5L8 17l6-6z"/><path d="M13 15h6v2h-6z"/></svg>CLI
+      </a>
+      <button class="nav-search-btn" data-search-trigger title="Search (⌘K)">
+        <svg viewBox="0 0 24 24"><path d="M21 21l-4.35-4.35M16.65 16.65A7.5 7.5 0 1 0 2 9.5a7.5 7.5 0 0 0 14.65 7.15z" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+        Search <span class="nav-search-kbd">⌘K</span>
+      </button>
+      <button class="nav-btn" onclick="toggleTheme()" title="Toggle theme"><span class="theme-icon"></span></button>
+    </div>
+  </div>
+  <div class="mobile-nav-panel" id="mobile-nav-panel" aria-hidden="true">
+    <a href="../blog.html" class="nav-link active">Blog</a>
+    <a href="../../index.html#projects" class="nav-link">Projects</a>
+    <a href="../../index.html#contact" class="nav-link">Contact</a>
+    <a href="../cli.html" class="nav-link" style="font-family:var(--f-mono);font-size:12px">CLI</a>
+    <button class="nav-search-btn" data-search-trigger>Search <span class="nav-search-kbd">⌘K</span></button>
+  </div>
+</nav>
+
+<!-- POST CONTENT -->
+<main class="post-main">
+  <div class="post-wrap">
+
+    <!-- BACK LINK -->
+    <a href="../blog.html" class="post-back">
+      <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+      Back to Blog
+    </a>
+
+    <!-- POST HEADER -->
+    <header class="post-header">
+      <span class="post-cat">Data Science</span>
+      <h1 class="post-title">Python Sets Tutorial: Create, Modify, and Master</h1>
+      <div class="post-meta">
+        <span>Jun 25, 2026</span>
+        <span class="post-meta-dot">·</span>
+        <span>9 min read</span>
+        <span class="post-meta-dot">·</span>
+        <span>Saurabh</span>
+      </div>
+    </header>
+
+    <!-- POST BODY -->
+    <article class="post-body">
+      <figure class="post-img-wrap"><img alt="Figure: Python Sets Tutorial — No duplicates. Fast lookups. Pure Python." class="post-img" loading="lazy" src="https://cdn-images-1.medium.com/max/1024/1*z8OWNQvkaNbAWKokqpyKEA.png"/><figcaption class="post-img-caption">Figure: Python Sets Tutorial — No duplicates. Fast lookups. Pure Python.</figcaption></figure>
+      <p>When you learned about <strong>Python Lists</strong>, you saw how to store multiple values in one place. But what if you wanted to store a collection where <strong>no value repeats</strong> — ever?</p>
+      <p>Imagine you are tracking which players have scored a century in the <strong>Indian Cricket Team</strong> across different matches. A player like Virat Kohli may have scored centuries in many matches — but you only want to count him <strong>once</strong> in your collection. You don’t want duplicates. You just want <strong>unique names</strong>.</p>
+      <p><em>Is there a smarter way to handle this in Python?</em></p>
+      <p><em>Yes! And that smart container is called a </em><strong><em>SET</em></strong><em> in Python.</em></p>
+      <h2>Who scored in both matches?</h2>
+      <p>Two scorecards list the players who passed fifty. If you want the names that occur on both cards, Python can express the question in a single operation.</p>
+      <figure class="post-img-wrap"><img alt="Match A: Rohit, Virat, Gill; Match B: Virat, Rahul; A &amp; B: Virat" class="post-img" src="../../assets/python-sets.svg"/><figcaption class="post-img-caption">Set intersection keeps a name only when it belongs to both sets.</figcaption></figure>
+      <h2>What You Will Learn in This Article</h2>
+      <p>By the end of this article, you will be able to understand:</p>
+      <ul><li>What is a Set in Python</li><li>Characteristics of a Set</li><li>How to Create a Set</li><li>Accessing Elements in a Set</li><li>Basic Operations on Sets (adding, removing data)</li><li>Set Methods</li><li>Set Operations (Union, Intersection, Difference)</li><li>Real-World Indian Examples using Cricket</li><li>Conclusion</li></ul>
+      <h2>What is a SET?</h2>
+      <p>A <strong>Set</strong> is a built-in <strong>container</strong> in Python that stores <strong>multiple unique values</strong> in a <strong>single variable</strong>. It automatically removes duplicate entries, so you never have to worry about the same value appearing twice.</p>
+      <p>Think of it like the <strong>squad list for Team India</strong> — each player appears only once, no matter how many times their name is mentioned.</p>
+      <pre><code># Example: Unique century scorers for Team India
+century_scorers = {"Virat Kohli", "Rohit Sharma", "Shubman Gill", "Virat Kohli"}
+print(century_scorers)
+# Output: {'Rohit Sharma', 'Virat Kohli', 'Shubman Gill'}
+# Notice: 'Virat Kohli' appears only once even though we added it twice!</code></pre>
+      <h2>Why Use Python Sets?</h2>
+      <ul><li><strong>No duplicates</strong> — automatically filters out repeated values, saving you manual effort</li><li><strong>Fast lookup</strong> — checking if an item exists in a Set is much faster than in a List</li><li><strong>Built-in mathematical operations</strong> — Union, Intersection, Difference make data comparison easy</li><li><strong>Clean and simple</strong> — great for tasks like finding unique items, common elements, or differences between two groups</li><li><strong>Used in real projects</strong> — from data cleaning to recommendation systems, Sets are everywhere</li></ul>
+      <h2>Characteristics of a Set</h2>
+      <p>Python Sets have some important features that make them different from Lists and Tuples:</p>
+      <ul><li><strong>Unordered</strong> — Sets do not maintain any fixed order. The elements may appear in a different order every time you print them.</li><li><strong>No Duplicates</strong> — A Set will never store two identical values. If you try to add a duplicate, Python simply ignores it.</li><li><strong>Mutable</strong> — You can add or remove elements from a Set after it is created.</li><li><strong>Does Not Support Indexing</strong> — Since Sets are unordered, you cannot access elements using an index like set[0].</li><li><strong>Can Store Heterogeneous Data</strong> — A Set can hold integers, strings, floats, or tuples together.</li><li><strong>Dynamic in Size</strong> — Elements can be added or removed at any time.</li><li><strong>Elements Must Be Immutable</strong> — Individual elements inside a Set must be of immutable types (like strings, integers, or tuples). You cannot store a List inside a Set.</li></ul>
+      <h2>Creating a Set</h2>
+      <p>There are two common ways to create a Set in Python:</p>
+      <h2>1. Using Curly Brackets {}</h2>
+      <p>The simplest and most common way. Elements are written inside {} and separated by commas.</p>
+      <p><strong>Syntax:</strong></p>
+      <pre><code>set_name = {element1, element2, element3, ...}
+
+# Empty set — NOTE: {} creates an empty Dictionary, NOT a Set
+# So we must use set() for an empty set (explained below)
+
+# Creating a Set with values
+team_india = {"Rohit Sharma", "Virat Kohli", "Shubman Gill", "KL Rahul"}
+print(team_india)
+# Output: {'KL Rahul', 'Rohit Sharma', 'Virat Kohli', 'Shubman Gill'}</code></pre>
+      <blockquote><em>⚠️ </em><strong><em>Important:</em></strong><em> Writing </em><em>{} alone creates an empty </em><strong><em>Dictionary</em></strong><em>, not a Set. Always use </em><em>set() for an empty Set.</em></blockquote>
+      <h2>2. Using the set() Function</h2>
+      <p>Used to create an empty Set, or to convert other data types (like Lists or Tuples) into a Set.</p>
+      <p><strong>Syntax:</strong></p>
+      <pre><code>set_name = set([element1, element2, element3, ...])
+
+# Creating an empty set
+empty_set = set()
+
+# Converting a List into a Set (removes duplicates automatically)
+players_list = ["Rohit", "Virat", "Rohit", "Gill", "Virat"]
+unique_players = set(players_list)
+print(unique_players)
+# Output: {'Rohit', 'Gill', 'Virat'}</code></pre>
+      <h2>Accessing Elements in a Set</h2>
+      <p>Since Sets are <strong>unordered</strong>, you <strong>cannot</strong> use indexing or slicing like you do with Lists.</p>
+      <pre><code># This will give an ERROR:
+team_india = {"Rohit Sharma", "Virat Kohli", "Shubman Gill"}
+print(team_india[0])   # ❌ TypeError: 'set' object is not subscriptable</code></pre>
+      <p>Instead, you can <strong>loop through</strong> a Set using a for loop:</p>
+      <pre><code>team_india = {"Rohit Sharma", "Virat Kohli", "Shubman Gill"}
+
+for player in team_india:
+    print(player)
+# Output (order may vary):
+# Virat Kohli
+# Rohit Sharma
+# Shubman Gill</code></pre>
+      <p>Or you can <strong>check if an element exists</strong> using the in keyword:</p>
+      <pre><code>team_india = {"Rohit Sharma", "Virat Kohli", "Shubman Gill"}
+
+print("Virat Kohli" in team_india)   # Output: True
+print("MS Dhoni" in team_india)       # Output: False</code></pre>
+      <h2>Basic Operations on Sets (Adding and Removing Data)</h2>
+      <h2>1. Adding Elements to a Set</h2>
+      <p><strong>a) </strong><strong>add() — Add a single element</strong></p>
+      <pre><code>team_india = {"Rohit Sharma", "Virat Kohli"}
+team_india.add("Hardik Pandya")
+print(team_india)
+# Output: {'Rohit Sharma', 'Virat Kohli', 'Hardik Pandya'}</code></pre>
+      <p><strong>b) </strong><strong>update() — Add multiple elements at once</strong></p>
+      <pre><code>team_india = {"Rohit Sharma", "Virat Kohli"}
+team_india.update(["Shubman Gill", "KL Rahul", "Jasprit Bumrah"])
+print(team_india)
+# Output: {'Rohit Sharma', 'Virat Kohli', 'Shubman Gill', 'KL Rahul', 'Jasprit Bumrah'}</code></pre>
+      <h2>2. Removing Elements from a Set</h2>
+      <p><strong>a) </strong><strong>remove() — Remove a specific element (raises error if not found)</strong></p>
+      <pre><code>team_india = {"Rohit Sharma", "Virat Kohli", "Shubman Gill"}
+team_india.remove("Shubman Gill")
+print(team_india)
+# Output: {'Rohit Sharma', 'Virat Kohli'}</code></pre>
+      <blockquote><em>⚠️ If the element does not exist, </em><em>remove() will raise a </em><strong><em>KeyError</em></strong><em>.</em></blockquote>
+      <p><strong>b) </strong><strong>discard() — Remove an element (NO error if not found)</strong></p>
+      <pre><code>team_india = {"Rohit Sharma", "Virat Kohli"}
+team_india.discard("MS Dhoni")   # MS Dhoni is not in the set, but no error is raised
+print(team_india)
+# Output: {'Rohit Sharma', 'Virat Kohli'}</code></pre>
+      <p><strong>c) </strong><strong>pop() — Remove and return a random element</strong></p>
+      <pre><code>team_india = {"Rohit Sharma", "Virat Kohli", "Shubman Gill"}
+removed = team_india.pop()
+print("Removed:", removed)
+print(team_india)
+# Output will vary because Sets are unordered</code></pre>
+      <p><strong>d) </strong><strong>clear() — Remove all elements from the Set</strong></p>
+      <pre><code>team_india = {"Rohit Sharma", "Virat Kohli"}
+team_india.clear()
+print(team_india)
+# Output: set()</code></pre>
+      <h2>Set Methods</h2>
+      <p>Python provides several built-in methods for Sets. Here are the most useful ones:</p>
+      <h2>1. copy() — Create a copy of the Set</h2>
+      <pre><code>team_india = {"Rohit Sharma", "Virat Kohli"}
+backup = team_india.copy()
+print(backup)
+# Output: {'Rohit Sharma', 'Virat Kohli'}</code></pre>
+      <h2>2. len() — Get the number of elements</h2>
+      <pre><code>team_india = {"Rohit Sharma", "Virat Kohli", "Shubman Gill"}
+print(len(team_india))
+# Output: 3</code></pre>
+      <h2>3. issubset() — Check if one Set is a subset of another</h2>
+      <pre><code>playing_11 = {"Rohit Sharma", "Virat Kohli", "Shubman Gill"}
+top_order = {"Rohit Sharma", "Virat Kohli"}
+
+print(top_order.issubset(playing_11))   # Output: True</code></pre>
+      <h2>4. issuperset() — Check if one Set contains another Set</h2>
+      <pre><code>print(playing_11.issuperset(top_order))   # Output: True</code></pre>
+      <h2>5. isdisjoint() — Check if two Sets have NO elements in common</h2>
+      <pre><code>team_india = {"Rohit Sharma", "Virat Kohli"}
+team_australia = {"Steve Smith", "David Warner"}
+
+print(team_india.isdisjoint(team_australia))   # Output: True (no common players)</code></pre>
+      <h2>Set Operations — The Real Power of Sets</h2>
+      <p>This is where Sets truly shine! Python Sets support <strong>mathematical set operations</strong> that are extremely useful for comparing data.</p>
+      <figure class="post-img-wrap"><img alt="Figure: Set Operations — Shaded region shows the result of each operation" class="post-img" loading="lazy" src="https://cdn-images-1.medium.com/max/1024/1*04wI5LgeYnji6s86ja55rg.png"/><figcaption class="post-img-caption"><em>Figure: Set Operations — Shaded region shows the result of each operation</em></figcaption></figure>
+      <h2>1. Union — Combine both Sets (all unique elements)</h2>
+      <p>Get <strong>all players</strong> from both India and Australia squads combined.</p>
+      <pre><code>team_india = {"Rohit", "Virat", "Gill"}
+team_australia = {"Warner", "Smith", "Gill"}   # 'Gill' is in both (just for example)
+
+all_players = team_india.union(team_australia)
+print(all_players)
+# Output: {'Rohit', 'Virat', 'Gill', 'Warner', 'Smith'}
+# 'Gill' appears only once</code></pre>
+      <p>You can also use the | operator:</p>
+      <pre><code>all_players = team_india | team_australia</code></pre>
+      <h2>2. Intersection — Only Common Elements</h2>
+      <p>Find players who are <strong>in both</strong> squads (e.g., dual-nationality players or common selections).</p>
+      <pre><code>team_india = {"Rohit", "Virat", "Gill"}
+team_australia = {"Warner", "Smith", "Gill"}
+
+common = team_india.intersection(team_australia)
+print(common)
+# Output: {'Gill'}</code></pre>
+      <p>You can also use the &amp; operator:</p>
+      <pre><code>common = team_india &amp; team_australia</code></pre>
+      <h2>3. Difference — Elements in One Set but NOT the Other</h2>
+      <p>Find players who are <strong>only in Team India</strong> and NOT in Team Australia.</p>
+      <pre><code>team_india = {"Rohit", "Virat", "Gill"}
+team_australia = {"Warner", "Smith", "Gill"}
+
+only_india = team_india.difference(team_australia)
+print(only_india)
+# Output: {'Rohit', 'Virat'}</code></pre>
+      <p>You can also use the - operator:</p>
+      <pre><code>only_india = team_india - team_australia</code></pre>
+      <h2>4. Symmetric Difference — Elements NOT Common to Both</h2>
+      <p>Find players who are in <strong>either team, but not in both</strong>.</p>
+      <pre><code>team_india = {"Rohit", "Virat", "Gill"}
+team_australia = {"Warner", "Smith", "Gill"}
+
+unique_to_each = team_india.symmetric_difference(team_australia)
+print(unique_to_each)
+# Output: {'Rohit', 'Virat', 'Warner', 'Smith'}</code></pre>
+      <p>You can also use the ^ operator:</p>
+      <pre><code>unique_to_each = team_india ^ team_australia</code></pre>
+      <h2>Real-World Example — Cricket Stats Tracker</h2>
+      <p>Let’s now put everything together with a practical Indian cricket example!</p>
+      <figure class="post-img-wrap"><img alt="Figure: Players who scored 50+ runs across two matches — the intersection shows consistent performers" class="post-img" loading="lazy" src="https://cdn-images-1.medium.com/max/1024/1*nkeRp4eF5yhin4l392RPzw.png"/><figcaption class="post-img-caption"><em>Figure: Players who scored 50+ runs across two matches — the intersection shows consistent performers</em></figcaption></figure>
+      <p><strong>Problem:</strong> You are given two lists of players who scored <strong>50+ runs</strong> in two different ODI matches against Australia. You want to find:</p>
+      <ol><li>All players who scored 50+ in either match</li><li>Players who scored 50+ in <strong>both</strong> matches (consistent performers)</li><li>Players who scored 50+ in <strong>Match 1 only</strong></li></ol>
+      <pre><code># Players who scored 50+ in Match 1
+match1_scorers = {"Rohit Sharma", "Virat Kohli", "Shubman Gill", "KL Rahul"}
+
+# Players who scored 50+ in Match 2
+match2_scorers = {"Virat Kohli", "Hardik Pandya", "Shubman Gill", "Suryakumar Yadav"}
+
+# 1. All players who scored 50+ in either match
+all_scorers = match1_scorers.union(match2_scorers)
+print("All 50+ scorers:", all_scorers)
+# Output: {'Rohit Sharma', 'Virat Kohli', 'Shubman Gill', 'KL Rahul', 'Hardik Pandya', 'Suryakumar Yadav'}
+
+# 2. Players who scored 50+ in BOTH matches (consistent performers)
+consistent = match1_scorers.intersection(match2_scorers)
+print("Consistent performers:", consistent)
+# Output: {'Virat Kohli', 'Shubman Gill'}
+
+# 3. Players who scored 50+ in Match 1 ONLY
+match1_only = match1_scorers.difference(match2_scorers)
+print("Only in Match 1:", match1_only)
+# Output: {'Rohit Sharma', 'KL Rahul'}</code></pre>
+      <p>With just <strong>3 lines of Set operations</strong>, you solved a problem that would have needed many loops and conditions if done with Lists. That is the power of Python Sets!</p>
+      <h2>Conclusion</h2>
+      <p>Python Sets are one of the most underrated yet powerful data types in Python. They shine whenever you need to:</p>
+      <ul><li>Store <strong>unique values</strong> without duplicates</li><li>Perform <strong>fast membership checks</strong></li><li>Compare <strong>two collections</strong> using Union, Intersection, or Difference</li></ul>
+      <p>Whether you are a student tracking exam results, a developer building a recommendation system, or a cricket fan analysing player stats — Sets will make your code cleaner, faster, and smarter.</p>
+      <p>As you progress in your Python journey, Sets will become an essential tool in your programming toolkit. Make sure you practice the Set operations especially — they come up frequently in real-world data problems and technical interviews!</p>
+      <p><em>Happy Coding! 🏏</em></p>
+      <p><a href="https://saurabhanand56.medium.com/python-sets-tutorial-create-modify-and-master-27dad6614409">Read the original article on Medium</a></p>
+    </article>
+
+    <!-- READ NEXT -->
+    <section class="read-next">
+      <p class="read-next-label">Read next</p>
+      <div class="read-next-grid">
+        <a href="decision-tree-splits.html" class="read-next-card next"><span class="read-next-card-dir">Next article</span><span class="read-next-card-title">Which question separates the classes?</span></a>
+      </div>
+    </section>
+
+    <!-- POST FOOTER -->
+    <div class="post-footer">
+      <a href="../blog.html" class="post-back">
+        <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+        Back to Blog
+      </a>
+    </div>
+
+  </div>
+</main>
+
+<!-- BOTTOM DOCK -->
+<nav class="dock" id="bottom-dock">
+  <button class="dock-btn" onclick="window.location.href='../../index.html'" title="Home">
+    <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+  </button>
+  <button class="dock-btn on" onclick="window.location.href='../blog.html'" title="Blog">
+    <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+  </button>
+  <button class="dock-btn" onclick="window.location.href='../../index.html#projects'" title="Projects">
+    <svg viewBox="0 0 24 24"><path d="M3 3h8v8H3zm10 0h8v8h-8zM3 13h8v8H3zm10 0h8v8h-8z"/></svg>
+  </button>
+  <div class="dock-sep"></div>
+  <button class="dock-btn" onclick="window.location.href='../cli.html'" title="CLI Mode">
+    <svg viewBox="0 0 24 24"><path d="m8 5-1.5 1.5L11 11l-4.5 4.5L8 17l6-6zm5 10h6v2h-6z"/></svg>
+  </button>
+  <button class="dock-btn" onclick="toggleTheme()" title="Toggle theme"><span class="theme-icon"></span></button>
+</nav>
+
+<!-- SEARCH SHORTCUT -->
+<button class="search-float-btn" data-search-trigger title="Search (⌘K)">
+  <svg viewBox="0 0 24 24"><path d="M21 21l-4.35-4.35M16.65 16.65A7.5 7.5 0 1 0 2 9.5a7.5 7.5 0 0 0 14.65 7.15z" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+  Search <span class="search-inp-kbd">⌘K</span>
+</button>
+
+<!-- SEARCH MODAL -->
+<div class="search-overlay" id="search-overlay">
+  <div class="search-box">
+    <div class="search-input-row">
+      <svg viewBox="0 0 24 24"><path d="M21 21l-4.35-4.35M16.65 16.65A7.5 7.5 0 1 0 2 9.5a7.5 7.5 0 0 0 14.65 7.15z" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+      <input id="search-inp" class="search-inp" type="text" placeholder="Type a command or search..." autocomplete="off" spellcheck="false" />
+      <button class="search-close-btn" type="button" aria-label="Close search">×</button>
+      <span class="search-inp-kbd">ESC</span>
+    </div>
+    <div class="search-results" id="search-results"></div>
+    <div class="search-footer">
+      <span class="search-footer-kbd">↑↓</span> navigate &nbsp;
+      <span class="search-footer-kbd">↵</span> select &nbsp;
+      <span class="search-footer-kbd">ESC</span> close
+    </div>
+  </div>
+</div>
+
+<!-- SCRIPTS -->
+<script src="../../js/main.js"></script>
+</body>
+</html>

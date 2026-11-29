@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Which number can you trust? Classification and regression metrics, explained with a smoke alarm — Saurabh</title>
+  <meta name="description" content="Accuracy reaches 98% even though the alarm misses every event it was installed to detect." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../css/style.css" />
+  <link rel="stylesheet" href="../../css/post.css" />
+  <script>(function(){const t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t);})();</script>
+  <link rel="canonical" href="https://medium.com/data-science-collective/which-number-can-you-trust-classification-and-regression-metrics-explained-with-a-smoke-alarm-63e09c8bc2e9" />
+</head>
+<body>
+
+<!-- TOP NAV -->
+<nav class="top-nav" id="top-nav">
+  <div class="wrap nav-row">
+    <a href="../../index.html" class="nav-logo" title="Home" aria-label="Home">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+    </a>
+    <button class="nav-btn nav-theme-mobile" onclick="toggleTheme()" title="Toggle theme"><span class="theme-icon"></span></button>
+    <button class="nav-toggle" id="nav-toggle" aria-label="Open menu" aria-expanded="false"><span></span></button>
+    <div class="nav-right">
+      <a href="../blog.html" class="nav-link active">Blog</a>
+      <a href="../../index.html#projects" class="nav-link">Projects</a>
+      <a href="../../index.html#contact" class="nav-link">Contact</a>
+      <a href="../cli.html" class="nav-link" style="font-family:var(--f-mono);font-size:12px">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="m8 5-1.5 1.5L11 11l-4.5 4.5L8 17l6-6z"/><path d="M13 15h6v2h-6z"/></svg>CLI
+      </a>
+      <button class="nav-search-btn" data-search-trigger title="Search (⌘K)">
+        <svg viewBox="0 0 24 24"><path d="M21 21l-4.35-4.35M16.65 16.65A7.5 7.5 0 1 0 2 9.5a7.5 7.5 0 0 0 14.65 7.15z" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+        Search <span class="nav-search-kbd">⌘K</span>
+      </button>
+      <button class="nav-btn" onclick="toggleTheme()" title="Toggle theme"><span class="theme-icon"></span></button>
+    </div>
+  </div>
+  <div class="mobile-nav-panel" id="mobile-nav-panel" aria-hidden="true">
+    <a href="../blog.html" class="nav-link active">Blog</a>
+    <a href="../../index.html#projects" class="nav-link">Projects</a>
+    <a href="../../index.html#contact" class="nav-link">Contact</a>
+    <a href="../cli.html" class="nav-link" style="font-family:var(--f-mono);font-size:12px">CLI</a>
+    <button class="nav-search-btn" data-search-trigger>Search <span class="nav-search-kbd">⌘K</span></button>
+  </div>
+</nav>
+
+<!-- POST CONTENT -->
+<main class="post-main">
+  <div class="post-wrap">
+
+    <!-- BACK LINK -->
+    <a href="../blog.html" class="post-back">
+      <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+      Back to Blog
+    </a>
+
+    <!-- POST HEADER -->
+    <header class="post-header">
+      <span class="post-cat">Data Science</span>
+      <h1 class="post-title">Which number can you trust? Classification and regression metrics, explained with a smoke alarm</h1>
+      <div class="post-meta">
+        <span>Oct 15, 2026</span>
+        <span class="post-meta-dot">·</span>
+        <span>9 min read</span>
+        <span class="post-meta-dot">·</span>
+        <span>Saurabh</span>
+      </div>
+    </header>
+
+    <!-- POST BODY -->
+    <article class="post-body">
+      <h2>Accuracy sounds like the only score that matters, until your model never finds a single case</h2>
+      <figure class="post-img-wrap"><img alt="" class="post-img" loading="lazy" src="https://cdn-images-1.medium.com/max/1024/1*fj4qWyxdDr9i0C8K2LH--Q.png"/></figure>
+      <p>A small town installed a new smoke alarm, and the mayor was thrilled.</p>
+      <p>“It’s right 95 days out of every 100,” he told the newspaper. “That’s a 95% accurate alarm.”</p>
+      <p>Then someone asked the obvious question: how often does it actually ring?</p>
+      <p>Never. The alarm had never rung once. It simply said “no fire” every single day. And because fires are rare, “no fire” happens to be correct on most days, so the alarm scored beautifully while doing no job at all.</p>
+      <p><em>The town is an invented example. The idea behind it is real, and later in this article I’ll show it with actual code and numbers.</em></p>
+      <p>That alarm is the most useful warning I know about metrics. A score is only a number. It becomes useful when you know what it counts, and what it quietly ignores.</p>
+      <p>I’m learning data science one step at a time, and metrics were one of the first topics where I realised that “my model scored well” is not the same as “my model works”. So in this article I ran the experiments myself on a real dataset and looked at which number to trust, and when.</p>
+      <h2>How good is a silent alarm?</h2>
+      <p>A building has a hundred recorded intervals and a fire in two of them. An alarm stays silent throughout. You can give it a surprisingly impressive score without catching a single fire.</p>
+      <figure class="post-img-wrap"><img alt="Actual fires: 2 out of 100 intervals; Correct predictions: 98 quiet intervals; Fire recall: 0 caught / 2 fires = 0%" class="post-img" src="../../assets/classification-and-regression-metrics.svg"/><figcaption class="post-img-caption">Accuracy reaches 98% even though the alarm misses every event it was installed to detect.</figcaption></figure>
+      <h2>The one idea that holds the article together</h2>
+      <p>Every metric answers a different question about your mistakes. So the real question is never “which metric is best?” It’s:</p>
+      <p><strong>What does a mistake cost you?</strong></p>
+      <p>Missing a cancer is very different from raising a false alarm. A delivery estimate that is always two minutes off is very different from one that’s usually perfect and occasionally an hour late. Pick the metric that matches the cost, and the rest follows.</p>
+      <p>We’ll cover classification first (predicting a category), because that’s where accuracy misleads people most. Then we’ll move to regression (predicting a number).</p>
+      <h2>The confusion matrix: where every classification metric starts</h2>
+      <p>I used scikit-learn’s built-in breast cancer dataset: 569 patients, 30 measurements each, labelled malignant or benign. I trained a simple logistic regression and set aside 143 patients as a test set. In my code, “positive” means malignant, because that’s the case we most want to catch.</p>
+      <pre><code>from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LogisticRegression
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.metrics import confusion_matrix
+
+data = load_breast_cancer()
+X = data.data
+y = (data.target == 0).astype(int)   # 1 = malignant, 0 = benign
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.25, random_state=42, stratify=y
+)
+model = make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000))
+model.fit(X_train, y_train)
+pred = model.predict(X_test)
+print(confusion_matrix(y_test, pred))</code></pre>
+      <p>Every prediction lands in one of four boxes:</p>
+      <figure class="post-img-wrap"><img alt="The four outcomes from my test set, with every metric computed from them." class="post-img" loading="lazy" src="https://cdn-images-1.medium.com/max/1024/1*yOxOqXqP4D8rz7dx6JmFEQ.png"/><figcaption class="post-img-caption"><em>The four outcomes from my test set, with every metric computed from them.</em></figcaption></figure>
+      <p>In my run, the model caught 49 cancers (true positives), missed 4 (false negatives), raised 1 false alarm (false positive), and correctly cleared 89 healthy patients (true negatives).</p>
+      <p>Notice that the two kinds of mistake are not the same. A false negative is a missed cancer. A false positive is a scare that a follow-up test can resolve. This is why a single number can’t describe a classifier.</p>
+      <h2>The four metrics, in plain words</h2>
+      <p>All four come from those four boxes:</p>
+      <pre><code>from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score
+
+print("accuracy: ", accuracy_score(y_test, pred))
+print("precision:", precision_score(y_test, pred))
+print("recall:   ", recall_score(y_test, pred))
+print("f1:       ", f1_score(y_test, pred))</code></pre>
+      <ul><li><strong>Accuracy (96.5%).</strong> Out of everyone, how many did the model get right? It’s easy to explain and easy to be fooled by.</li><li><strong>Precision (98.0%).</strong> When the model says “cancer”, how often is it right? Think of it as trust in the alarm.</li><li><strong>Recall (92.5%).</strong> Out of all the real cancers, how many did the model catch? Think of it as how few cases slip through.</li><li><strong>F1 (95.1%).</strong> One number that balances precision and recall. It drops sharply if either one is poor.</li></ul>
+      <p>If you’re stuck remembering which is which: precision looks at the alarms that rang, recall looks at the fires that happened.</p>
+      <h2>Back to the town: the accuracy trap, with real numbers</h2>
+      <p>The breast cancer dataset has quite a lot of malignant cases, about 37%, so accuracy behaves fairly well on it. To recreate the smoke alarm problem, I deliberately made cancer rare. I kept all 357 benign patients but only 20 of the malignant ones, which makes malignant cases about 5% of the data. That is an artificial change I made on purpose, so please treat it as a demonstration, not a medical result.</p>
+      <pre><code>import numpy as np
+from sklearn.dummy import DummyClassifier
+from sklearn.model_selection import cross_val_predict, StratifiedKFold
+
+rng = np.random.default_rng(0)
+malignant = np.where(y == 1)[0]
+benign = np.where(y == 0)[0]
+keep = np.concatenate([rng.choice(malignant, 20, replace=False), benign])
+X_rare, y_rare = X[keep], y[keep]
+cv = StratifiedKFold(5, shuffle=True, random_state=42)
+lazy = cross_val_predict(DummyClassifier(strategy="most_frequent"), X_rare, y_rare, cv=cv)
+real = cross_val_predict(
+    make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000)),
+    X_rare, y_rare, cv=cv
+)
+for name, p in [("always says healthy", lazy), ("logistic regression", real)]:
+    print(name, accuracy_score(y_rare, p), recall_score(y_rare, p))</code></pre>
+      <figure class="post-img-wrap"><img alt="Five-fold cross-validated results on the artificially imbalanced data. The “always healthy” model is the smoke alarm." class="post-img" loading="lazy" src="https://cdn-images-1.medium.com/max/1024/1*X-C_dWtQyswEcos9IPKRPQ.png"/><figcaption class="post-img-caption"><em>Five-fold cross-validated results on the artificially imbalanced data. The “always healthy” model is the smoke alarm.</em></figcaption></figure>
+      <p>The “always says healthy” model scores 94.7% accuracy and finds none of the 20 cancers, so its recall is 0%. The logistic regression scores 99.2% accuracy and catches 17 of the 20 (85% recall).</p>
+      <p>Look at the accuracy numbers alone: 94.7% against 99.2%. That looks like a small gap between a useless model and a good one. Look at recall: 0% against 85%. The gap is enormous. Accuracy hid it, recall exposed it.</p>
+      <p>That’s the accuracy trap. When the thing you care about is rare, <strong>don’t trust accuracy on its own</strong>.</p>
+      <h2>You can tune the trade-off: the threshold</h2>
+      <p>Here’s something I found really useful to see. Most classifiers don’t output “cancer” or “healthy” directly. They output a probability, and a threshold turns it into a decision. By default the threshold is 0.5, but nothing forces you to use it.</p>
+      <pre><code>probs = model.predict_proba(X_test)[:, 1]   # probability of malignant
+
+for t in [0.9, 0.7, 0.5, 0.3, 0.15, 0.05]:
+    p = (probs &gt;= t).astype(int)
+    print(t, precision_score(y_test, p), recall_score(y_test, p))</code></pre>
+      <p>Here is the vote changing as the threshold drops from strict to sensitive:</p>
+      <figure class="post-img-wrap"><img alt="Lower threshold, more cancers caught, more false alarms." class="post-img" loading="lazy" src="https://cdn-images-1.medium.com/max/700/1*1bHfrawpCOQV6EAh1QvOTQ.gif"/><figcaption class="post-img-caption"><em>Lower threshold, more cancers caught, more false alarms.</em></figcaption></figure>
+      <figure class="post-img-wrap"><img alt="The same numbers as a chart." class="post-img" loading="lazy" src="https://cdn-images-1.medium.com/max/1024/1*p3kc2_hygtckUI_43jq8jQ.png"/><figcaption class="post-img-caption"><em>The same numbers as a chart.</em></figcaption></figure>
+      <p>In my run, at a strict threshold of 0.9 the model never raised a false alarm (precision 100%) but missed 10 of the 53 cancers (recall 81.1%). At 0.05 it caught all 53 (recall 100%) but raised 11 false alarms (precision 82.8%).</p>
+      <p>Neither extreme is “correct”. For cancer screening, where a missed case is far worse than an extra check-up, you’d lean towards the sensitive end. For a spam filter, where deleting a real email is worse than seeing some spam, you’d lean the other way. This is the “what does a mistake cost?” question in action.</p>
+      <h2>Two more names you’ll meet: F1 and ROC-AUC</h2>
+      <p>F1 is useful when you want one number to compare models and both kinds of mistake matter. But it’s still a single threshold’s view.</p>
+      <p><strong>ROC-AUC</strong> removes the threshold from the picture. It asks: if I pick one random malignant patient and one random benign patient, how often does the model give the malignant one a higher score? On my test set that came out at 0.996, which means the model ranks almost perfectly. It tells you how good the ranking is, but you still have to choose a threshold to make real decisions.</p>
+      <h2>Now regression: when you predict a number</h2>
+      <p>Classification asks “which category?”. Regression asks “how much?”. The mistakes are different too, because a prediction is rarely exactly right. The question becomes: how far off, and how much does being far off hurt?</p>
+      <p>Here’s another small story. A delivery app promises you an arrival time. Compare two riders:</p>
+      <ul><li>Rider A is always exactly two minutes late.</li><li>Rider B is perfect four times out of five, but the fifth delivery is ten minutes late.</li></ul>
+      <p>Both are late by an average of two minutes. But if you’ve ever stood waiting for the bad one, you know they don’t feel the same. <em>(Illustrative numbers, not real data.)</em></p>
+      <p>That’s the difference between the first two regression metrics.</p>
+      <ul><li><strong>MAE (mean absolute error).</strong> The average size of the miss, in the target’s own units. Rider A and Rider B both get an MAE of 2.</li><li><strong>RMSE (root mean squared error).</strong> Similar, but each error is squared before averaging, so large misses count for much more. Rider A gets an RMSE of 2.0. Rider B gets 4.5.</li><li><strong>R² (R-squared).</strong> How much of the ups and downs in the target the model explains, compared with just predicting the average every time. A score of 1 is perfect, 0 is no better than the average, and negative is worse.</li></ul>
+      <p>I tried all three on scikit-learn’s diabetes dataset, where the target is a score of disease progression. I compared linear regression with a “model” that simply predicts the average for everyone:</p>
+      <pre><code>from sklearn.datasets import load_diabetes
+from sklearn.linear_model import LinearRegression
+from sklearn.dummy import DummyRegressor
+from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
+
+Xd, yd = load_diabetes(return_X_y=True)
+Xa, Xb, ya, yb = train_test_split(Xd, yd, test_size=0.25, random_state=42)
+lin = LinearRegression().fit(Xa, ya)
+avg = DummyRegressor().fit(Xa, ya)
+for name, m in [("linear regression", lin), ("always the average", avg)]:
+    p = m.predict(Xb)
+    print(name,
+          "MAE", mean_absolute_error(yb, p),
+          "RMSE", mean_squared_error(yb, p) ** 0.5,
+          "R2", r2_score(yb, p))</code></pre>
+      <figure class="post-img-wrap"><img alt="Linear regression against the “always predict the average” baseline." class="post-img" loading="lazy" src="https://cdn-images-1.medium.com/max/1024/1*jvYu2PfibLA9UXX9jQkkEA.png"/><figcaption class="post-img-caption"><em>Linear regression against the “always predict the average” baseline.</em></figcaption></figure>
+      <p>Linear regression had an MAE of 41.5, an RMSE of 53.4 and an R² of 0.48. The “always the average” baseline had an MAE of 65.5, an RMSE of 74.9 and an R² of -0.01.</p>
+      <p>Two lessons. First, the baseline matters: an RMSE of 53 means little until you see that doing nothing clever gives 75. Second, an R² of 0.48 means the model explains about half of the variation, which is better than nothing but far from the whole story.</p>
+      <p>Note that RMSE is always larger than or equal to MAE. The wider the gap, the more your errors are driven by a few big misses.</p>
+      <h2>A cheat sheet: which metric when</h2>
+      <figure class="post-img-wrap"><img alt="" class="post-img" loading="lazy" src="https://cdn-images-1.medium.com/max/1024/1*_ZO6i35yOq53FxJyWuVGZA.png"/></figure>
+      <p>And whichever one you choose, compare it against a dumb baseline first. The “always healthy” model and the “always the average” model both made good-looking numbers feel meaningful only after I saw how a model that does nothing performs.</p>
+      <h2>Back to the town</h2>
+      <p>The mayor eventually replaced his alarm. The new one rang falsely a couple of times, and everyone complained. But the next time there was a fire, it rang.</p>
+      <p>That’s the whole story of metrics, really. A number isn’t good or bad by itself. It’s good when it measures the mistake you can’t afford to make.</p>
+      <h2>Resources</h2>
+      <ul><li>scikit-learn documentation, metrics and scoring: <a href="https://scikit-learn.org/stable/modules/model_evaluation.html">https://scikit-learn.org/stable/modules/model_evaluation.html</a></li><li>Breast cancer Wisconsin (diagnostic) dataset, as bundled with scikit-learn: <a href="https://scikit-learn.org/stable/datasets/toy_dataset.html">https://scikit-learn.org/stable/datasets/toy_dataset.html</a></li></ul>
+      <p><a href="https://medium.com/data-science-collective/which-number-can-you-trust-classification-and-regression-metrics-explained-with-a-smoke-alarm-63e09c8bc2e9">Read the original article on Medium</a></p>
+    </article>
+
+    <!-- READ NEXT -->
+    <section class="read-next">
+      <p class="read-next-label">Read next</p>
+      <div class="read-next-grid">
+        <a href="k-nearest-neighbors.html" class="read-next-card next"><span class="read-next-card-dir">Next article</span><span class="read-next-card-title">What would a similar flat rent for?</span></a>
+      </div>
+    </section>
+
+    <!-- POST FOOTER -->
+    <div class="post-footer">
+      <a href="../blog.html" class="post-back">
+        <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+        Back to Blog
+      </a>
+    </div>
+
+  </div>
+</main>
+
+<!-- BOTTOM DOCK -->
+<nav class="dock" id="bottom-dock">
+  <button class="dock-btn" onclick="window.location.href='../../index.html'" title="Home">
+    <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+  </button>
+  <button class="dock-btn on" onclick="window.location.href='../blog.html'" title="Blog">
+    <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+  </button>
+  <button class="dock-btn" onclick="window.location.href='../../index.html#projects'" title="Projects">
+    <svg viewBox="0 0 24 24"><path d="M3 3h8v8H3zm10 0h8v8h-8zM3 13h8v8H3zm10 0h8v8h-8z"/></svg>
+  </button>
+  <div class="dock-sep"></div>
+  <button class="dock-btn" onclick="window.location.href='../cli.html'" title="CLI Mode">
+    <svg viewBox="0 0 24 24"><path d="m8 5-1.5 1.5L11 11l-4.5 4.5L8 17l6-6zm5 10h6v2h-6z"/></svg>
+  </button>
+  <button class="dock-btn" onclick="toggleTheme()" title="Toggle theme"><span class="theme-icon"></span></button>
+</nav>
+
+<!-- SEARCH SHORTCUT -->
+<button class="search-float-btn" data-search-trigger title="Search (⌘K)">
+  <svg viewBox="0 0 24 24"><path d="M21 21l-4.35-4.35M16.65 16.65A7.5 7.5 0 1 0 2 9.5a7.5 7.5 0 0 0 14.65 7.15z" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+  Search <span class="search-inp-kbd">⌘K</span>
+</button>
+
+<!-- SEARCH MODAL -->
+<div class="search-overlay" id="search-overlay">
+  <div class="search-box">
+    <div class="search-input-row">
+      <svg viewBox="0 0 24 24"><path d="M21 21l-4.35-4.35M16.65 16.65A7.5 7.5 0 1 0 2 9.5a7.5 7.5 0 0 0 14.65 7.15z" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+      <input id="search-inp" class="search-inp" type="text" placeholder="Type a command or search..." autocomplete="off" spellcheck="false" />
+      <button class="search-close-btn" type="button" aria-label="Close search">×</button>
+      <span class="search-inp-kbd">ESC</span>
+    </div>
+    <div class="search-results" id="search-results"></div>
+    <div class="search-footer">
+      <span class="search-footer-kbd">↑↓</span> navigate &nbsp;
+      <span class="search-footer-kbd">↵</span> select &nbsp;
+      <span class="search-footer-kbd">ESC</span> close
+    </div>
+  </div>
+</div>
+
+<!-- SCRIPTS -->
+<script src="../../js/main.js"></script>
+</body>
+</html>

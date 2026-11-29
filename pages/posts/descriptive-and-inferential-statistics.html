@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Descriptive vs. Inferential Statistics: Two Ways to Understand Data — Saurabh</title>
+  <meta name="description" content="A sample mean describes the respondents exactly. Generalising to a city requires a sampling argument." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../css/style.css" />
+  <link rel="stylesheet" href="../../css/post.css" />
+  <script>(function(){const t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t);})();</script>
+  <link rel="canonical" href="https://saurabhanand56.medium.com/descriptive-vs-inferential-statistics-two-ways-to-understand-data-b5498b492de7" />
+</head>
+<body>
+
+<!-- TOP NAV -->
+<nav class="top-nav" id="top-nav">
+  <div class="wrap nav-row">
+    <a href="../../index.html" class="nav-logo" title="Home" aria-label="Home">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+    </a>
+    <button class="nav-btn nav-theme-mobile" onclick="toggleTheme()" title="Toggle theme"><span class="theme-icon"></span></button>
+    <button class="nav-toggle" id="nav-toggle" aria-label="Open menu" aria-expanded="false"><span></span></button>
+    <div class="nav-right">
+      <a href="../blog.html" class="nav-link active">Blog</a>
+      <a href="../../index.html#projects" class="nav-link">Projects</a>
+      <a href="../../index.html#contact" class="nav-link">Contact</a>
+      <a href="../cli.html" class="nav-link" style="font-family:var(--f-mono);font-size:12px">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="m8 5-1.5 1.5L11 11l-4.5 4.5L8 17l6-6z"/><path d="M13 15h6v2h-6z"/></svg>CLI
+      </a>
+      <button class="nav-search-btn" data-search-trigger title="Search (⌘K)">
+        <svg viewBox="0 0 24 24"><path d="M21 21l-4.35-4.35M16.65 16.65A7.5 7.5 0 1 0 2 9.5a7.5 7.5 0 0 0 14.65 7.15z" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+        Search <span class="nav-search-kbd">⌘K</span>
+      </button>
+      <button class="nav-btn" onclick="toggleTheme()" title="Toggle theme"><span class="theme-icon"></span></button>
+    </div>
+  </div>
+  <div class="mobile-nav-panel" id="mobile-nav-panel" aria-hidden="true">
+    <a href="../blog.html" class="nav-link active">Blog</a>
+    <a href="../../index.html#projects" class="nav-link">Projects</a>
+    <a href="../../index.html#contact" class="nav-link">Contact</a>
+    <a href="../cli.html" class="nav-link" style="font-family:var(--f-mono);font-size:12px">CLI</a>
+    <button class="nav-search-btn" data-search-trigger>Search <span class="nav-search-kbd">⌘K</span></button>
+  </div>
+</nav>
+
+<!-- POST CONTENT -->
+<main class="post-main">
+  <div class="post-wrap">
+
+    <!-- BACK LINK -->
+    <a href="../blog.html" class="post-back">
+      <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+      Back to Blog
+    </a>
+
+    <!-- POST HEADER -->
+    <header class="post-header">
+      <span class="post-cat">Data Science</span>
+      <h1 class="post-title">Descriptive vs. Inferential Statistics: Two Ways to Understand Data</h1>
+      <div class="post-meta">
+        <span>Oct 9, 2026</span>
+        <span class="post-meta-dot">·</span>
+        <span>14 min read</span>
+        <span class="post-meta-dot">·</span>
+        <span>Saurabh</span>
+      </div>
+    </header>
+
+    <!-- POST BODY -->
+    <article class="post-body">
+      <p><em>Summarizing the data you have, and reasoning carefully about the data you don’t, with a small exam-score example and Python code.</em></p>
+      <p>Imagine you collect the exam scores of 100 students. You open the spreadsheet and see 100 numbers scrolling down the screen. What now?</p>
+      <p>Staring at the numbers won’t tell you much. You’d probably calculate an average, check the highest and lowest scores, and maybe draw a chart. That is one kind of question: <em>what does the data in front of me say?</em></p>
+      <p>But then someone asks a different question: <em>how would all the students in the school perform?</em> You only measured 100 of them. Now you’re no longer describing what you have. You’re making a careful guess about what you don’t have.</p>
+      <p>Those two questions are the heart of this post:</p>
+      <ol><li>What does the data we have tell us?</li><li>What can we reasonably conclude beyond the data we have?</li></ol>
+      <p>The first is <strong>descriptive statistics</strong>. The second is <strong>inferential statistics</strong>. I’ve been working through both while learning data science, and this post is my attempt to explain them the way I wish someone had explained them to me: with small examples, plain language, and code you can run yourself.</p>
+      <figure class="post-img-wrap"><img alt="Infographic 1: The Big Picture." class="post-img" loading="lazy" src="https://cdn-images-1.medium.com/max/1024/1*gn9yZMCGeXPMUnDc_0J4QQ.png"/><figcaption class="post-img-caption"><em>Infographic 1: The Big Picture.</em></figcaption></figure>
+      <h2>Whose average did you calculate?</h2>
+      <p>Five people answer your survey and report a commute averaging 32 minutes. You know the average for those five. How much do you know about everyone else who travels to work?</p>
+      <figure class="post-img-wrap"><img alt="Observed group: 5 respondents; Description: Their mean = 32 minutes; Inference: How was the sample selected?" class="post-img" src="../../assets/descriptive-and-inferential-statistics.svg"/><figcaption class="post-img-caption">A sample mean describes the respondents exactly. Generalising to a city requires a sampling argument.</figcaption></figure>
+      <h2>What Is Statistics, Really?</h2>
+      <p>Statistics is the practice of collecting, summarizing, and interpreting data so we can make better decisions under uncertainty.</p>
+      <p>That last part matters. Real data is messy and incomplete, and it varies from one observation to the next. Statistics gives us tools to handle that variation honestly instead of pretending it isn’t there.</p>
+      <p>It shows up everywhere in data work:</p>
+      <ul><li><strong>In data analysis</strong>, we summarize sales, user activity, or survey responses so patterns become visible.</li><li><strong>In business decisions</strong>, we ask whether a change, like a new page layout or a new price, actually made a difference or whether we’re looking at noise.</li><li><strong>In machine learning</strong>, we describe our features, check their distributions, and reason about whether a model’s performance on test data will hold up on new data.</li></ul>
+      <p>Descriptive and inferential statistics are two halves of that toolkit.</p>
+      <h2>Descriptive Statistics: Understanding What We Have</h2>
+      <p>Descriptive statistics summarize a dataset that you have already collected. They don’t claim anything about data you haven’t seen.</p>
+      <p>To keep things concrete, I’ll use one small, <strong>hypothetical</strong> dataset throughout this post: the exam scores (out of 100) of 20 students.</p>
+      <p>48, 52, 55, 58, 60, 61, 63, 65, 65, 67, 68, 70, 71, 72, 72, 74, 75, 78, 80, 83</p>
+      <p>These numbers are made up for illustration. Every result below is calculated from them, and the Python section later reproduces each one.</p>
+      <h2>Where is the centre? Mean, median, and mode</h2>
+      <ul><li><strong>Mean</strong> is the sum divided by the count. Here the scores add up to 1,337, so the mean is 1,337 / 20 = <strong>66.85</strong>.</li><li><strong>Median</strong> is the middle value once the data is sorted. With 20 values it’s the average of the 10th and 11th: (67 + 68) / 2 = <strong>67.5</strong>.</li><li><strong>Mode</strong> is the most frequent value. Both 65 and 72 appear twice, so this dataset has two modes: <strong>65 and 72</strong>.</li></ul>
+      <p>The mean and median are close here, which suggests the scores are fairly balanced around the middle.</p>
+      <h2>How spread out is it? Range, variance, and standard deviation</h2>
+      <p>Two classes can both average 67 and still look very different. One might have everyone between 65 and 69, the other might range from 30 to 100. The centre alone hides that.</p>
+      <ul><li><strong>Minimum and maximum</strong> are 48 and 83.</li><li><strong>Range</strong> is the maximum minus the minimum: 83–48 = <strong>35</strong>.</li><li><strong>Variance</strong> is the average squared distance from the mean. For a sample, we divide by n — 1 instead of n. That gives <strong>87.08</strong>.</li><li><strong>Standard deviation</strong> is the square root of the variance, which puts the spread back in the original units: <strong>9.33</strong> points.</li></ul>
+      <p>A rough reading: a typical student here is within about 9 points of the average.</p>
+      <p>One detail that trips up beginners: there is a <em>sample</em> standard deviation (divide by n — 1) and a <em>population</em> standard deviation (divide by n). For our scores they are 9.33 and 9.10. When your data is a sample and you want to say something about a wider population, use the sample version.</p>
+      <h2>Quartiles and the interquartile range</h2>
+      <p>Quartiles split sorted data into four parts. Q1 is the 25th percentile and Q3 is the 75th. For our scores, <strong>Q1 = 60.75</strong> and <strong>Q3 = 72.5</strong>. The <strong>interquartile range (IQR)</strong> is Q3 — Q1 = <strong>11.75</strong>, which describes the spread of the middle half of the students.</p>
+      <p>A small caution: different tools use slightly different methods to compute quartiles, so you may see a slightly different Q1 or Q3 elsewhere. The values above follow pandas’ default method.</p>
+      <h2>Frequency distributions and percentages</h2>
+      <p>Grouping scores into ranges shows the shape of the data:</p>
+      <figure class="post-img-wrap"><img alt="" class="post-img" loading="lazy" src="https://cdn-images-1.medium.com/max/538/1*MkGBV08qWXlgww7ikVswqw.png"/></figure>
+      <p>Seventy percent of the students scored between 60 and 79. That’s a more useful sentence than the raw list could ever give you.</p>
+      <h2>Seeing it: histograms and box plots</h2>
+      <p>A <strong>histogram</strong> draws that frequency table as bars, so you can see whether the data is symmetric, skewed, or has more than one peak. A <strong>box plot</strong> shows the median, the quartiles, and any unusually distant points in one compact picture. Scatter plots and bar charts are useful too, but histograms and box plots are the first two I reach for when I meet a new numeric column.</p>
+      <figure class="post-img-wrap"><img alt="Infographic 2: Descriptive Statistics at a Glance." class="post-img" loading="lazy" src="https://cdn-images-1.medium.com/max/1024/1*Q9DeIiUspkhM3xZG76wiMw.png"/><figcaption class="post-img-caption"><em>Infographic 2: Descriptive Statistics at a Glance.</em></figcaption></figure>
+      <h2>When the mean misleads</h2>
+      <p>The mean is sensitive to extreme values. Suppose a small company has ten employees with these (hypothetical) annual salaries, in thousands: 30, 32, 35, 36, 38, 40, 42, 45, 48, and 250.</p>
+      <p>The mean is <strong>59.6</strong>. The median is <strong>39</strong>. Nine of the ten people earn less than the mean, because one very high salary pulls it upward. If you reported only the mean, you’d paint a picture that matches almost nobody in the company. When data is skewed or has outliers, the median usually describes a typical value better, and it helps to show the mean and the median side by side.</p>
+      <h2>Inferential Statistics: Learning Beyond Our Data</h2>
+      <p>Now for the second question. Descriptive statistics tell us about the 20 students we measured. But what we usually care about is a larger group: all students taking this exam, all customers, all users.</p>
+      <p>That larger group is the <strong>population</strong>. The subset we actually measured is the <strong>sample</strong>. Inferential statistics is the set of methods for using a sample to draw careful conclusions about a population.</p>
+      <p>A quick vocabulary note: a number that describes a population (like the true average score of all students) is a <strong>parameter</strong>. A number calculated from a sample (like our 66.85) is a <strong>statistic</strong>. We almost never know the parameter, so we estimate it with a statistic and try to be honest about how far off we might be.</p>
+      <h2>An everyday example</h2>
+      <p>Say a company has 50,000 customers and wants to know how satisfied they are. Asking everyone is slow and expensive, so it surveys 400 customers and finds an average satisfaction of 7.8 out of 10 (a hypothetical figure).</p>
+      <p>Can it say that all 50,000 customers average 7.8? Not exactly. Another group of 400 customers would probably give 7.6 or 8.0. The sample is evidence about the population, not a perfect copy of it. Inferential statistics lets us quantify that gap instead of ignoring it.</p>
+      <figure class="post-img-wrap"><img alt="Infographic 3: From Sample to Population." class="post-img" loading="lazy" src="https://cdn-images-1.medium.com/max/1024/1*XhdNqFVRwWmbnvYHsiIvlw.png"/><figcaption class="post-img-caption"><em>Infographic 3: From Sample to Population.</em></figcaption></figure>
+      <h2>Sampling and sampling bias</h2>
+      <p>Everything above depends on <em>how</em> the sample was chosen. A <strong>random sample</strong> gives every member of the population a fair chance of being picked, which is why its results tend to resemble the population.</p>
+      <p><strong>Sampling bias</strong> happens when the way we collect data systematically favors some members over others. If that satisfaction survey were only emailed to customers who had recently contacted support, the results would say very little about the other customers. More data doesn’t fix this. A huge biased sample is still biased, just more confidently so.</p>
+      <h2>Confidence intervals</h2>
+      <p>Instead of reporting a single number like 66.85, a <strong>confidence interval</strong> reports a range of plausible values for the population parameter, like “between 62.5 and 71.2”. It’s an estimate together with an honest statement of uncertainty.</p>
+      <p>The wording of a 95% confidence level is easy to get wrong, so here is the careful version. The 95% describes the <em>method</em>. If we repeated the whole sampling process many times and built an interval each time, about 95% of those intervals would capture the true population value. It does <strong>not</strong> mean there is a 95% probability that one particular interval you’ve already calculated contains the true value. In the frequentist framework, the true value is fixed, and your specific interval either contains it or it doesn’t. We just don’t know which.</p>
+      <h2>Hypothesis testing</h2>
+      <p>Hypothesis testing asks whether the data is consistent with a specific claim. It starts with two competing statements:</p>
+      <ul><li>The <strong>null hypothesis (H0)</strong> is the default position, usually “no difference” or “no effect”.</li><li>The <strong>alternative hypothesis (H1)</strong> is what we suspect might be true instead.</li></ul>
+      <p>We then ask: <em>if the null hypothesis were true, how surprising would our data be?</em> That measure of surprise is the <strong>p-value</strong>. A small p-value means data like ours would be unusual if the null were true. We compare it with a pre-chosen <strong>significance level</strong>, often 0.05. If the p-value falls below that threshold, we call the result <strong>statistically significant</strong> and reject the null.</p>
+      <p>The p-value is often misread, so be careful. It is <strong>not</strong> the probability that the null hypothesis is true. It is the probability of seeing data at least this extreme <em>assuming the null is true</em>. And a result that is not significant doesn’t prove the null is true. It means the data didn’t give strong enough evidence against it.</p>
+      <figure class="post-img-wrap"><img alt="Infographic 4: Confidence Intervals and Hypothesis Testing." class="post-img" loading="lazy" src="https://cdn-images-1.medium.com/max/1024/1*o8AjRnlzV1E_z9Vm3RgF8w.png"/><figcaption class="post-img-caption"><em>Infographic 4: Confidence Intervals and Hypothesis Testing.</em></figcaption></figure>
+      <h2>One Dataset, Both Ideas: A Worked Example in Python</h2>
+      <p>Let’s connect everything using our 20 hypothetical exam scores. Imagine they are a random sample from all students who took this exam, and we want to estimate the average score of that wider group. The numbers are illustrative, so the “population” here is imaginary too. The point is to see the method working.</p>
+      <h2>Step 1: Describe the sample</h2>
+      <p>The descriptive part gives us what we calculated earlier. Here’s the code that reproduces it:</p>
+      <pre><code>import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+from scipy import stats
+
+scores = pd.Series([
+    48, 52, 55, 58, 60, 61, 63, 65, 65, 67,
+    68, 70, 71, 72, 72, 74, 75, 78, 80, 83
+])
+
+print('Count:', scores.count())
+print('Mean:', scores.mean())
+print('Median:', scores.median())
+print('Mode(s):', scores.mode().tolist())
+print('Min / Max:', scores.min(), '/', scores.max())
+print('Range:', scores.max() - scores.min())
+
+# pandas uses the sample formula (divides by n - 1) by default
+print('Sample std (ddof=1):', round(scores.std(ddof=1), 2))
+print('Population std (ddof=0):', round(scores.std(ddof=0), 2))
+
+q1, q3 = scores.quantile(0.25), scores.quantile(0.75)
+print('Q1, Q3, IQR:', q1, q3, q3 - q1)</code></pre>
+      <p>Expected output: mean 66.85, median 67.5, modes 65 and 72, range 35, sample standard deviation 9.33 (population 9.10), and Q1 = 60.75, Q3 = 72.5, IQR = 11.75. Note that ddof=1 is the sample version we want here.</p>
+      <p>Now a quick look at the distribution:</p>
+      <pre><code>plt.hist(scores, bins=range(40, 100, 10), edgecolor='black')
+plt.axvline(scores.mean(), color='red', linestyle='--', label='Mean')
+plt.xlabel('Exam score')
+plt.ylabel('Number of students')
+plt.title('Distribution of exam scores (hypothetical sample)')
+plt.legend()
+plt.show()</code></pre>
+      <p>The histogram shows most scores in the 60s and 70s, with fewer at the extremes. That matches the frequency table above.</p>
+      <h2>Step 2: Estimate the population mean</h2>
+      <p>Now the inferential part. With a small sample and an unknown population standard deviation, a <strong>t-based confidence interval</strong> is the appropriate tool.</p>
+      <pre><code>n = len(scores)
+mean = scores.mean()
+sem = stats.sem(scores)  # standard error = sample std / sqrt(n)
+
+ci_low, ci_high = stats.t.interval(0.95, df=n - 1, loc=mean, scale=sem)
+
+print('Standard error:', round(sem, 2))
+print('95% CI for the mean:', round(ci_low, 2), 'to', round(ci_high, 2))</code></pre>
+      <p>The standard error is 9.33 / √20 ≈ <strong>2.09</strong>. The critical t-value for 19 degrees of freedom is about 2.093, so the margin of error is roughly 2.093 × 2.09 ≈ 4.37. That gives a 95% confidence interval of about <strong>62.48 to 71.22</strong>.</p>
+      <p>Read it this way: based on this sample, plausible values for the true average score run from roughly 62.5 to 71.2. Remember what the 95% means: it’s a statement about the method, not a probability about this one interval.</p>
+      <h2>Step 3: Test a claim</h2>
+      <p>Suppose last year’s average was 65, and we want to know whether this year’s students differ. The hypotheses:</p>
+      <ul><li>H0: the population mean is 65</li><li>H1: the population mean is not 65 (a two-sided test)</li></ul>
+      <pre><code>t_stat, p_value = stats.ttest_1samp(scores, popmean=65)
+print('t =', round(t_stat, 3), ', p =', round(p_value, 3))</code></pre>
+      <p>The result is t ≈ 0.887 and p ≈ 0.386. Since 0.386 is well above 0.05, we <strong>fail to reject</strong> the null. This does not prove the average is 65. It means a sample mean of 66.85 is quite plausible if the true mean were 65, so we have no strong evidence of a difference. This also matches the confidence interval, which includes 65.</p>
+      <h2>Why sample size, variability, and representativeness matter</h2>
+      <p>Look at what drives that interval’s width: the standard error, which is the sample’s variability divided by √n.</p>
+      <ul><li><strong>Larger samples</strong> shrink the standard error, so intervals get narrower. Quadrupling the sample size roughly halves the width.</li><li><strong>More variable data</strong> widens the interval. Scores that spread out more give less precise estimates.</li><li><strong>Representativeness</strong> is what the maths cannot fix. If these 20 students were all from one advanced class, the interval would be precise but would describe the wrong population.</li></ul>
+      <h2>Assumptions and limitations</h2>
+      <p>The t-based methods above assume the observations are independent, the sample is reasonably random, and the data is roughly normal or the sample is large enough that the mean behaves approximately normally. With n = 20 and a fairly symmetric histogram this is plausible, but it’s worth checking, not assuming.</p>
+      <p>Also keep <strong>statistical significance</strong> separate from <strong>practical importance</strong>. With a very large sample, even a tiny difference, say half a point, can produce a very small p-value. Whether half a point matters to anyone is a different question that statistics alone can’t answer. Always look at the size of the effect, not only the p-value.</p>
+      <figure class="post-img-wrap"><img alt="Infographic 5: Python Statistical Workflow." class="post-img" loading="lazy" src="https://cdn-images-1.medium.com/max/1024/1*hOgOOdRbe4BX75Jw-pro3w.png"/><figcaption class="post-img-caption"><em>Infographic 5: Python Statistical Workflow.</em></figcaption></figure>
+      <h2>Descriptive vs. Inferential Statistics: A Side-by-Side View</h2>
+      <figure class="post-img-wrap"><img alt="" class="post-img" loading="lazy" src="https://cdn-images-1.medium.com/max/1024/1*bs2VqoxmM3DLG3_a-Ftrxg.png"/></figure>
+      <h2>Common Mistakes Beginners Should Avoid</h2>
+      <p><strong>1. Treating the mean as the whole story.</strong> As the salary example showed, a mean without its spread and median can mislead. Report at least a measure of centre and a measure of spread.</p>
+      <p><strong>2. Confusing a sample with a population.</strong> A statistic from your sample is an estimate, not the truth. Use the language of estimation, and use the sample formula (n — 1) for variance and standard deviation when working with a sample.</p>
+      <p><strong>3. Assuming correlation proves causation.</strong> Two variables moving together doesn’t mean one causes the other. A third factor, or coincidence, may be behind it. Establishing causation usually needs a well-designed experiment or careful causal reasoning.</p>
+      <p><strong>4. Misreading p-values.</strong> A p-value is not the probability that the null hypothesis is true, and it is not the probability that your result happened by chance in any simple sense. It measures how surprising the data would be if the null were true.</p>
+      <p><strong>5. Ignoring sampling bias and uncertainty.</strong> A beautifully calculated interval from a biased sample is still wrong. Think about how the data was collected before trusting any conclusion, and report intervals instead of single numbers where you can.</p>
+      <p><strong>6. Equating significance with importance.</strong> A significant result can be trivially small, and a non-significant result from a tiny sample can hide a real effect. Look at effect sizes and context.</p>
+      <h2>How the Two Work Together</h2>
+      <p>It’s tempting to treat these two as rivals, but in practice they work as a sequence.</p>
+      <p>You usually start with descriptive statistics. Before testing anything, you look at the distribution, check for outliers, notice skew, and understand what the data looks like. That exploration tells you which inferential methods are appropriate. If a histogram shows heavy skew or a few extreme values, a method that assumes normality might be a poor choice.</p>
+      <p>Then you use inferential statistics to move from “this is what my sample looks like” to “this is what I can reasonably say about the bigger picture”. Skipping the first step risks applying methods blindly. Skipping the second means you can only ever describe the past and never reason beyond it.</p>
+      <figure class="post-img-wrap"><img alt="Infographic 6: Descriptive vs. Inferential, Quick Comparison." class="post-img" loading="lazy" src="https://cdn-images-1.medium.com/max/1024/1*HlGEslT_X_6qFCTGcTwYYA.png"/><figcaption class="post-img-caption"><em>Infographic 6: Descriptive vs. Inferential, Quick Comparison.</em></figcaption></figure>
+      <h2>Conclusion</h2>
+      <p>If there’s one idea I’d keep from all of this, it’s that statistics is mostly about being honest with data. Descriptive statistics keep us honest about what we actually observed. Inferential statistics keep us honest about what we can and can’t claim beyond it.</p>
+      <p>Numbers like a mean or a p-value feel precise, but they only mean something when we know where the data came from, how much it varies, and how uncertain our conclusions are. That, to me, is what responsible data analysis looks like.</p>
+      <p>I’m still learning, and I’d like to hear where you are in your own journey. Which statistical concept are you working on right now: confidence intervals, p-values, sampling, something else? Tell me in the comments.</p>
+      <p><a href="https://saurabhanand56.medium.com/descriptive-vs-inferential-statistics-two-ways-to-understand-data-b5498b492de7">Read the original article on Medium</a></p>
+    </article>
+
+    <!-- READ NEXT -->
+    <section class="read-next">
+      <p class="read-next-label">Read next</p>
+      <div class="read-next-grid">
+        <a href="python-sets.html" class="read-next-card next"><span class="read-next-card-dir">Next article</span><span class="read-next-card-title">Who scored in both matches?</span></a>
+      </div>
+    </section>
+
+    <!-- POST FOOTER -->
+    <div class="post-footer">
+      <a href="../blog.html" class="post-back">
+        <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+        Back to Blog
+      </a>
+    </div>
+
+  </div>
+</main>
+
+<!-- BOTTOM DOCK -->
+<nav class="dock" id="bottom-dock">
+  <button class="dock-btn" onclick="window.location.href='../../index.html'" title="Home">
+    <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+  </button>
+  <button class="dock-btn on" onclick="window.location.href='../blog.html'" title="Blog">
+    <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+  </button>
+  <button class="dock-btn" onclick="window.location.href='../../index.html#projects'" title="Projects">
+    <svg viewBox="0 0 24 24"><path d="M3 3h8v8H3zm10 0h8v8h-8zM3 13h8v8H3zm10 0h8v8h-8z"/></svg>
+  </button>
+  <div class="dock-sep"></div>
+  <button class="dock-btn" onclick="window.location.href='../cli.html'" title="CLI Mode">
+    <svg viewBox="0 0 24 24"><path d="m8 5-1.5 1.5L11 11l-4.5 4.5L8 17l6-6zm5 10h6v2h-6z"/></svg>
+  </button>
+  <button class="dock-btn" onclick="toggleTheme()" title="Toggle theme"><span class="theme-icon"></span></button>
+</nav>
+
+<!-- SEARCH SHORTCUT -->
+<button class="search-float-btn" data-search-trigger title="Search (⌘K)">
+  <svg viewBox="0 0 24 24"><path d="M21 21l-4.35-4.35M16.65 16.65A7.5 7.5 0 1 0 2 9.5a7.5 7.5 0 0 0 14.65 7.15z" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+  Search <span class="search-inp-kbd">⌘K</span>
+</button>
+
+<!-- SEARCH MODAL -->
+<div class="search-overlay" id="search-overlay">
+  <div class="search-box">
+    <div class="search-input-row">
+      <svg viewBox="0 0 24 24"><path d="M21 21l-4.35-4.35M16.65 16.65A7.5 7.5 0 1 0 2 9.5a7.5 7.5 0 0 0 14.65 7.15z" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+      <input id="search-inp" class="search-inp" type="text" placeholder="Type a command or search..." autocomplete="off" spellcheck="false" />
+      <button class="search-close-btn" type="button" aria-label="Close search">×</button>
+      <span class="search-inp-kbd">ESC</span>
+    </div>
+    <div class="search-results" id="search-results"></div>
+    <div class="search-footer">
+      <span class="search-footer-kbd">↑↓</span> navigate &nbsp;
+      <span class="search-footer-kbd">↵</span> select &nbsp;
+      <span class="search-footer-kbd">ESC</span> close
+    </div>
+  </div>
+</div>
+
+<!-- SCRIPTS -->
+<script src="../../js/main.js"></script>
+</body>
+</html>

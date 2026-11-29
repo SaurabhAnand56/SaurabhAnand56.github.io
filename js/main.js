@@ -74,13 +74,31 @@ function initReveal() {
 
 
 /* ── VISITOR COUNTER ── */
-function initVisitorCounter() {
+const GOATCOUNTER_SITE_CODE = 'saurabhanand';
+
+async function initVisitorCounter() {
+  if (!GOATCOUNTER_SITE_CODE || location.hostname !== 'saurabhanand56.github.io') return;
+
+  const origin = 'https://' + GOATCOUNTER_SITE_CODE + '.goatcounter.com';
+  const script = document.createElement('script');
+  script.async = true;
+  script.src = 'https://gc.zgo.at/count.js';
+  script.dataset.goatcounter = origin + '/count';
+  document.head.appendChild(script);
+
   const el = document.getElementById('visitor-count');
   if (!el) return;
-  let count = parseInt(localStorage.getItem('visits') || '0') + 1;
-  count = Math.max(count, 1042);
-  localStorage.setItem('visits', count);
-  el.textContent = count.toLocaleString();
+  try {
+    const response = await fetch(origin + '/counter/TOTAL.json');
+    if (!response.ok) return;
+    const { count } = await response.json();
+    if (typeof count === 'string' && /\d/.test(count)) {
+      el.textContent = count;
+      el.parentElement.hidden = false;
+    }
+  } catch {
+    // The footer stays hidden if the service is unavailable.
+  }
 }
 
 /* ── BLOG FILTER ── */
@@ -207,9 +225,22 @@ const SEARCH_INDEX = [
   { type: 'page', name: 'Home', desc: 'Go to homepage', rootHref: 'index.html', icon: 'home' },
   { type: 'page', name: 'Blog', desc: 'View all blog posts', rootHref: 'pages/blog.html', icon: 'blog' },
   { type: 'page', name: 'Projects', desc: 'View my projects', rootHref: 'index.html#projects', icon: 'projects' },
+  { type: 'project', name: 'Credit Card Default Prediction', desc: 'Credit risk modeling with XGBoost, DVC, and MLflow', rootHref: 'index.html#credit-default', tag: 'Project' },
+  { type: 'project', name: 'Cars24 Used Car Analysis', desc: 'Hyderabad used-car prices, web scraping, and exploratory data analysis', rootHref: 'index.html#cars24-analysis', tag: 'Project' },
   { type: 'page', name: 'Contact', desc: 'Get in touch', rootHref: 'index.html#contact', icon: 'contact' },
   { type: 'page', name: 'CLI Mode', desc: 'Interactive terminal portfolio', rootHref: 'pages/cli.html', icon: 'cli' },
   // Blog posts
+  { type: 'post', name: 'The Future of Data Science', desc: 'Data Science · Nov 29, 2026', rootHref: 'pages/posts/future-of-data-science.html', tag: '5 min' },
+  {"type": "post", "name": "Ask the right question: the Decision Tree algorithm, in depth", "desc": "Data Science · Nov 6, 2026", "rootHref": "pages/posts/decision-tree-splits.html", "tag": "16 min"},
+  {"type": "post", "name": "Naive, but not foolish: the Naive Bayes algorithm, explained with a security guard and a spam filter", "desc": "Data Science · Nov 2, 2026", "rootHref": "pages/posts/naive-bayes-spam.html", "tag": "13 min"},
+  {"type": "post", "name": "Don’t grade your own homework: cross-validation and hyperparameter tuning, explained with an exam paper", "desc": "Data Science · Oct 29, 2026", "rootHref": "pages/posts/cross-validation-and-tuning.html", "tag": "9 min"},
+  {"type": "post", "name": "Which number can you trust? Classification and regression metrics, explained with a smoke alarm", "desc": "Data Science · Oct 15, 2026", "rootHref": "pages/posts/classification-and-regression-metrics.html", "tag": "9 min"},
+  {"type": "post", "name": "Ask your neighbours: how K-nearest neighbors guesses without learning anything", "desc": "Data Science · Oct 12, 2026", "rootHref": "pages/posts/k-nearest-neighbors.html", "tag": "8 min"},
+  {"type": "post", "name": "Text Preprocessing: Bag of Words and TF-IDF Explained for Beginners", "desc": "Data Science · Oct 11, 2026", "rootHref": "pages/posts/bag-of-words-and-tfidf.html", "tag": "9 min"},
+  {"type": "post", "name": "Data Preprocessing: Encoding and Scaling Explained for Beginners", "desc": "Data Science · Oct 10, 2026", "rootHref": "pages/posts/encoding-and-scaling.html", "tag": "10 min"},
+  {"type": "post", "name": "Pandas for Beginners: From a Messy Table to a First Insight", "desc": "Data Science · Oct 10, 2026", "rootHref": "pages/posts/pandas-messy-table.html", "tag": "8 min"},
+  {"type": "post", "name": "Descriptive vs. Inferential Statistics: Two Ways to Understand Data", "desc": "Data Science · Oct 9, 2026", "rootHref": "pages/posts/descriptive-and-inferential-statistics.html", "tag": "14 min"},
+  {"type": "post", "name": "Python Sets Tutorial: Create, Modify, and Master", "desc": "Data Science · Jun 25, 2026", "rootHref": "pages/posts/python-sets.html", "tag": "9 min"},
   { type: 'post', name: 'The Future of Data Analytics', desc: 'Data Analytics · May 2, 2025', rootHref: 'pages/posts/future-of-data-analytics.html', tag: '8 min' },
   { type: 'post', name: 'Why We Divide by n-1 in Sample Variance', desc: 'Data Science · May 3, 2026', rootHref: 'pages/posts/why-n-minus-1-variance.html', tag: '7 min' },
   { type: 'post', name: 'The Impact of AI on Data Analyst Jobs', desc: 'AI · May 3, 2026', rootHref: 'pages/posts/ai-impact-data-analyst-jobs.html', tag: '8 min' },
@@ -221,18 +252,24 @@ const SEARCH_INDEX = [
   // Skills
   { type: 'skill', name: 'Python', desc: 'Data analysis & ML pipelines', rootHref: 'index.html#skills', tag: 'Skill' },
   { type: 'skill', name: 'SQL', desc: 'CTEs, window functions, JOINs', rootHref: 'index.html#skills', tag: 'Skill' },
-  { type: 'skill', name: 'Power BI', desc: 'Dashboards & KPI reporting', rootHref: 'index.html#skills', tag: 'Skill' },
-  { type: 'skill', name: 'Tableau', desc: 'Interactive data visualization', rootHref: 'index.html#skills', tag: 'Skill' },
   { type: 'skill', name: 'Pandas', desc: 'Data manipulation & cleaning', rootHref: 'index.html#skills', tag: 'Skill' },
+  { type: 'skill', name: 'NumPy', desc: 'Numerical computing with arrays', rootHref: 'index.html#skills', tag: 'Skill' },
   { type: 'skill', name: 'Scikit-learn', desc: 'Machine learning models', rootHref: 'index.html#skills', tag: 'Skill' },
-  { type: 'skill', name: 'Streamlit', desc: 'Live web app deployment', rootHref: 'index.html#skills', tag: 'Skill' },
-  { type: 'skill', name: 'Gemini AI', desc: 'Text-to-SQL & AI integration', rootHref: 'index.html#skills', tag: 'Skill' },
+  { type: 'skill', name: 'TensorFlow', desc: 'Deep learning and model training', rootHref: 'index.html#skills', tag: 'Skill' },
+  { type: 'skill', name: 'Keras', desc: 'Building neural networks', rootHref: 'index.html#skills', tag: 'Skill' },
+  { type: 'skill', name: 'Jupyter', desc: 'Interactive analysis notebooks', rootHref: 'index.html#skills', tag: 'Skill' },
   { type: 'skill', name: 'Matplotlib', desc: 'Data visualization & charts', rootHref: 'index.html#skills', tag: 'Skill' },
   { type: 'skill', name: 'Seaborn', desc: 'Statistical data visualization', rootHref: 'index.html#skills', tag: 'Skill' },
-  { type: 'skill', name: 'Excel', desc: 'Pivot tables & dashboards', rootHref: 'index.html#skills', tag: 'Skill' },
-  { type: 'skill', name: 'SQLite', desc: 'Lightweight relational database', rootHref: 'index.html#skills', tag: 'Skill' },
-  { type: 'skill', name: 'MySQL', desc: 'Relational database management', rootHref: 'index.html#skills', tag: 'Skill' },
+  { type: 'skill', name: 'Docker', desc: 'Containerizing ML applications', rootHref: 'index.html#skills', tag: 'Skill' },
   { type: 'skill', name: 'Git', desc: 'Version control & collaboration', rootHref: 'index.html#skills', tag: 'Skill' },
+  { type: 'skill', name: 'Streamlit', desc: 'Live web app deployment', rootHref: 'index.html#skills', tag: 'Skill' },
+  { type: 'skill', name: 'Gemini AI', desc: 'Text-to-SQL & AI integration', rootHref: 'index.html#skills', tag: 'Skill' },
+  { type: 'skill', name: 'PostgreSQL', desc: 'Relational database and SQL queries', rootHref: 'index.html#skills', tag: 'Skill' },
+  { type: 'skill', name: 'MySQL', desc: 'Relational database management', rootHref: 'index.html#skills', tag: 'Skill' },
+  { type: 'skill', name: 'SQLite', desc: 'Lightweight relational database', rootHref: 'index.html#skills', tag: 'Skill' },
+  { type: 'skill', name: 'Power BI', desc: 'Dashboards & KPI reporting', rootHref: 'index.html#skills', tag: 'Skill' },
+  { type: 'skill', name: 'Tableau', desc: 'Interactive data visualization', rootHref: 'index.html#skills', tag: 'Skill' },
+  { type: 'skill', name: 'Excel', desc: 'Pivot tables & dashboards', rootHref: 'index.html#skills', tag: 'Skill' },
   // Social
   { type: 'social', name: 'GitHub', desc: 'View my code', rootHref: 'https://github.com/SaurabhAnand56', tag: 'Social' },
   { type: 'social', name: 'Twitter / X', desc: 'Follow for updates', rootHref: 'https://x.com/Saurabh_Anand56', tag: 'Social' },
@@ -254,6 +291,7 @@ const PAGE_ICONS = {
 };
 
 function getItemIcon(item) {
+  if (item.type === 'project') return PAGE_ICONS.projects;
   if (item.type === 'page') return PAGE_ICONS[item.icon] || PAGE_ICONS.home;
   if (item.type === 'post') return PAGE_ICONS.post;
   if (item.type === 'skill') return PAGE_ICONS.skill;
@@ -453,31 +491,36 @@ const CLI_DATA = {
 about: () => [
   { type: 'blank' },
   { type: 'kv', key: 'Name   ', val: 'Saurabh Anand' },
-  { type: 'kv', key: 'Role   ', val: 'Data Analyst' },
+  { type: 'kv', key: 'Role   ', val: 'Aspiring Data Scientist' },
   { type: 'kv', key: 'Status ', val: '🟢 Open to Work' },
   { type: 'kv', key: 'Location', val: 'Hyderabad, India' },
-  { type: 'kv', key: 'Bio    ', val: 'I turn raw data into decisions that matter.' },
+  { type: 'kv', key: 'Bio    ', val: 'I build and evaluate machine learning models in Python.' },
   { type: 'blank' },
 ],
 skills: () => [
   { type: 'blank' },
   { type: 'green', val: 'Technical Skills:' },
   { type: 'kv', key: 'Languages  ', val: 'Python · SQL' },
-  { type: 'kv', key: 'Libraries  ', val: 'Pandas · NumPy · Scikit-learn · Matplotlib · Seaborn' },
-  { type: 'kv', key: 'BI & Viz   ', val: 'Power BI · Tableau · Excel · Streamlit' },
+  { type: 'kv', key: 'Analysis   ', val: 'Pandas · NumPy · Jupyter' },
+  { type: 'kv', key: 'Modeling   ', val: 'Scikit-learn · TensorFlow · Keras' },
   { type: 'kv', key: 'ML         ', val: 'Random Forest · Gradient Boosting · K-Means · PCA' },
+  { type: 'kv', key: 'Charts     ', val: 'Matplotlib · Seaborn' },
+  { type: 'kv', key: 'Deployment ', val: 'Docker · Streamlit' },
   { type: 'kv', key: 'Databases  ', val: 'SQLite · MySQL · PostgreSQL · CTEs · Window Functions' },
-  { type: 'kv', key: 'AI & Tools ', val: 'Gemini AI API · Git · Jupyter · VS Code' },
+  { type: 'kv', key: 'AI & Tools ', val: 'Gemini AI API · Git · VS Code' },
+  { type: 'kv', key: 'Reporting  ', val: 'Power BI · Tableau · Excel' },
   { type: 'blank' },
 ],
 projects: () => [
   { type: 'blank' },
   { type: 'green', val: 'Featured Projects:' },
   { type: 'blank' },
-  { type: 'kv', key: '01 Revenue Leakage Detection  ', val: 'Python · SQL · Gemini AI · Tableau · Streamlit' },
-  { type: 'kv', key: '02 Student Performance ML     ', val: 'Python · Scikit-learn · Power BI · Streamlit' },
-  { type: 'kv', key: '03 AI SQL BI Assistant        ', val: 'Python · SQL · Gemini AI · Streamlit' },
-  { type: 'kv', key: '04 Netflix EDA Dashboard      ', val: 'Python · Pandas · Power BI · Scikit-learn' },
+  { type: 'kv', key: '01 Credit Card Default Prediction', val: 'XGBoost · DVC · MLflow · Docker · Streamlit' },
+  { type: 'kv', key: '02 Cars24 Used Car Analysis   ', val: 'Selenium · BeautifulSoup · Pandas · Seaborn · Jupyter' },
+  { type: 'kv', key: '03 Revenue Leakage Detection  ', val: 'Python · SQL · Gemini AI · Tableau · Streamlit' },
+  { type: 'kv', key: '04 Student Performance ML     ', val: 'Python · Scikit-learn · Power BI · Streamlit' },
+  { type: 'kv', key: '05 AI SQL BI Assistant        ', val: 'Python · SQL · Gemini AI · Streamlit' },
+  { type: 'kv', key: '06 Netflix EDA Dashboard      ', val: 'Python · Pandas · Power BI · Scikit-learn' },
   { type: 'blank' },
 ],
 edu: () => [

@@ -1,6 +1,6 @@
 # Saurabh Portfolio
 
-Personal static portfolio website for a data analyst and blogger.
+Saurabh Anand’s data science portfolio, featuring machine learning projects and a technical blog.
 This repository contains only the public website source; local helper files such as a `tools/` folder are intentionally excluded from GitHub via `.gitignore`.
 
 The project includes:

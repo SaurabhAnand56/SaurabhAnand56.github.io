@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Text Preprocessing: Bag of Words and TF-IDF Explained for Beginners — Saurabh</title>
+  <meta name="description" content="Both rows contain good. Inverse document frequency gives a rarer term such as coffee more weight." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../css/style.css" />
+  <link rel="stylesheet" href="../../css/post.css" />
+  <script>(function(){const t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t);})();</script>
+  <link rel="canonical" href="https://medium.com/data-science-collective/text-preprocessing-bag-of-words-and-tf-idf-explained-for-beginners-600ee1fd6b80" />
+</head>
+<body>
+
+<!-- TOP NAV -->
+<nav class="top-nav" id="top-nav">
+  <div class="wrap nav-row">
+    <a href="../../index.html" class="nav-logo" title="Home" aria-label="Home">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+    </a>
+    <button class="nav-btn nav-theme-mobile" onclick="toggleTheme()" title="Toggle theme"><span class="theme-icon"></span></button>
+    <button class="nav-toggle" id="nav-toggle" aria-label="Open menu" aria-expanded="false"><span></span></button>
+    <div class="nav-right">
+      <a href="../blog.html" class="nav-link active">Blog</a>
+      <a href="../../index.html#projects" class="nav-link">Projects</a>
+      <a href="../../index.html#contact" class="nav-link">Contact</a>
+      <a href="../cli.html" class="nav-link" style="font-family:var(--f-mono);font-size:12px">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="m8 5-1.5 1.5L11 11l-4.5 4.5L8 17l6-6z"/><path d="M13 15h6v2h-6z"/></svg>CLI
+      </a>
+      <button class="nav-search-btn" data-search-trigger title="Search (⌘K)">
+        <svg viewBox="0 0 24 24"><path d="M21 21l-4.35-4.35M16.65 16.65A7.5 7.5 0 1 0 2 9.5a7.5 7.5 0 0 0 14.65 7.15z" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+        Search <span class="nav-search-kbd">⌘K</span>
+      </button>
+      <button class="nav-btn" onclick="toggleTheme()" title="Toggle theme"><span class="theme-icon"></span></button>
+    </div>
+  </div>
+  <div class="mobile-nav-panel" id="mobile-nav-panel" aria-hidden="true">
+    <a href="../blog.html" class="nav-link active">Blog</a>
+    <a href="../../index.html#projects" class="nav-link">Projects</a>
+    <a href="../../index.html#contact" class="nav-link">Contact</a>
+    <a href="../cli.html" class="nav-link" style="font-family:var(--f-mono);font-size:12px">CLI</a>
+    <button class="nav-search-btn" data-search-trigger>Search <span class="nav-search-kbd">⌘K</span></button>
+  </div>
+</nav>
+
+<!-- POST CONTENT -->
+<main class="post-main">
+  <div class="post-wrap">
+
+    <!-- BACK LINK -->
+    <a href="../blog.html" class="post-back">
+      <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+      Back to Blog
+    </a>
+
+    <!-- POST HEADER -->
+    <header class="post-header">
+      <span class="post-cat">Data Science</span>
+      <h1 class="post-title">Text Preprocessing: Bag of Words and TF-IDF Explained for Beginners</h1>
+      <div class="post-meta">
+        <span>Oct 11, 2026</span>
+        <span class="post-meta-dot">·</span>
+        <span>9 min read</span>
+        <span class="post-meta-dot">·</span>
+        <span>Saurabh</span>
+      </div>
+    </header>
+
+    <!-- POST BODY -->
+    <article class="post-body">
+      <h3><em>How raw sentences become numbers a model can use, and why counting words is only the first step.</em></h3>
+      <figure class="post-img-wrap"><img alt="Cover image" class="post-img" loading="lazy" src="https://cdn-images-1.medium.com/max/1024/1*ZoDFIJa1LWVqly-29idJ2g.png"/><figcaption class="post-img-caption"><em>Cover image</em></figcaption></figure>
+      <p>A machine learning model can’t read. Give it the sentence ‘Great battery life and great sound!’ and all it sees is a string of characters. Before any model can learn from text, that text has to become numbers.</p>
+      <p>There is a surprisingly simple way to do it: count the words. That idea is called <strong>Bag of Words</strong>. It works, but it has a flaw. A word like ‘the’ or ‘battery’ that shows up in almost every document gets a big count without telling you much. <strong>TF-IDF</strong> is a small fix for that: it keeps the counts but gives more weight to words that are distinctive.</p>
+      <p>This post walks through text cleaning, Bag of Words and TF-IDF with scikit-learn, on four short <strong>hypothetical</strong> product reviews. I also work one TF-IDF value out by hand, so the formula isn’t just a black box.</p>
+      <figure class="post-img-wrap"><img alt="From text to numbers." class="post-img" loading="lazy" src="https://cdn-images-1.medium.com/max/1024/1*Vb8e1SZHUBnF2xQX15p0UQ.png"/><figcaption class="post-img-caption"><em>From text to numbers.</em></figcaption></figure>
+      <h2>Which word helps identify a review?</h2>
+      <p>Two reviews say “good coffee” and “good tea”. Counting words tells you that good occurs twice. If you want to retrieve the coffee review, the word that occurs once is the useful clue.</p>
+      <figure class="post-img-wrap"><img alt="Vocabulary: coffee / good / tea; “good coffee”: counts = [1, 1, 0]; “good tea”: counts = [0, 1, 1]" class="post-img" src="../../assets/bag-of-words-and-tfidf.svg"/><figcaption class="post-img-caption">Both rows contain good. Inverse document frequency gives a rarer term such as coffee more weight.</figcaption></figure>
+      <h2>Meet the text</h2>
+      <p>Here are four hypothetical reviews. I wrote them to be short, so every number below can be checked by eye.</p>
+      <pre><code>import re
+import pandas as pd
+from sklearn.feature_extraction.text import CountVectorizer, TfidfVectorizer
+
+reviews = [
+    'Great battery life and great sound!',
+    'Battery died fast, poor sound.',
+    'Fast delivery and great price!',
+    'Poor battery, slow delivery.',
+]</code></pre>
+      <p>In NLP, each review is called a <strong>document</strong>, and the whole collection is the <strong>corpus</strong>. Notice the messy details: capital letters, punctuation, and filler words like ‘and’.</p>
+      <h2>Step 1: Clean the text</h2>
+      <p>Cleaning means making different spellings of the same thing look the same, and removing what carries little meaning. A basic version has four steps:</p>
+      <ol><li><strong>Lowercase</strong> everything, so ‘Great’ and ‘great’ count as one word.</li><li><strong>Remove punctuation</strong> (and digits, if they aren’t useful).</li><li><strong>Tokenize</strong>: split the text into individual words, called tokens.</li><li><strong>Remove stop words</strong>: very common words like ‘and’ or ‘the’.</li></ol>
+      <pre><code>stop_words = {'and'}
+
+def clean(text):
+    text = text.lower()                     # 1. lowercase
+    text = re.sub(r'[^a-z\s]', '', text)    # 2. drop punctuation and digits
+    tokens = text.split()                   # 3. split into tokens
+    return [t for t in tokens if t not in stop_words]   # 4. remove stop words
+tokens = [clean(r) for r in reviews]
+for r, t in zip(reviews, tokens):
+    print(r, '-&gt;', t)</code></pre>
+      <pre><code>Great battery life and great sound! -&gt; ['great', 'battery', 'life', 'great', 'sound']
+Battery died fast, poor sound. -&gt; ['battery', 'died', 'fast', 'poor', 'sound']
+Fast delivery and great price! -&gt; ['fast', 'delivery', 'great', 'price']
+Poor battery, slow delivery. -&gt; ['poor', 'battery', 'slow', 'delivery']</code></pre>
+      <p>I used a tiny stop-word list on purpose, so you can see exactly what it does. Real projects usually use a ready-made list. scikit-learn’s built-in English list has 318 words.</p>
+      <p>One caution: <strong>stop-word removal isn’t always harmless.</strong> scikit-learn’s list includes words like ‘not’, ‘no’ and ‘never’. If you remove them, ‘not good’ becomes ‘good’, which flips the meaning. For tasks like sentiment analysis, check the list before using it.</p>
+      <figure class="post-img-wrap"><img alt="Cleaning one sentence, step by step." class="post-img" loading="lazy" src="https://cdn-images-1.medium.com/max/1024/1*6oxReDkifPtwR8rzVwqBRQ.png"/><figcaption class="post-img-caption"><em>Cleaning one sentence, step by step.</em></figcaption></figure>
+      <h2>Step 2: Bag of Words</h2>
+      <p>The idea: build a <strong>vocabulary</strong> of every unique word in the corpus, then describe each document by how many times it uses each word. Word order is thrown away, which is why it’s called a bag: you shake the words into a bag and just count what’s inside.</p>
+      <p>scikit-learn’s CountVectorizer does this. I join the cleaned tokens back into strings first:</p>
+      <pre><code>docs = [' '.join(t) for t in tokens]
+
+cv = CountVectorizer()
+X = cv.fit_transform(docs)
+bow = pd.DataFrame(X.toarray(), columns=cv.get_feature_names_out(),
+                   index=['d1', 'd2', 'd3', 'd4'])
+print(bow)</code></pre>
+      <pre><code>battery  delivery  died  fast  great  life  poor  price  slow  sound
+d1        1         0     0     0      2     1     0      0     0      1
+d2        1         0     1     1      0     0     1      0     0      1
+d3        0         1     0     1      1     0     0      1     0      0
+d4        1         1     0     0      0     0     1      0     1      0</code></pre>
+      <p>The vocabulary has 10 words, so each review becomes a vector of 10 numbers. Read the first row: review 1 uses ‘great’ twice, and ‘battery’, ‘life’ and ‘sound’ once each. Every other word is zero.</p>
+      <p>A few things worth knowing:</p>
+      <ul><li><strong>Most entries are zero.</strong> With 10 words that’s mild. With a real vocabulary of 50,000 words, almost every cell is zero, so scikit-learn returns a <em>sparse matrix</em> (X above is one) that stores only the non-zero values.</li><li><strong>Unseen words are ignored.</strong> The vectorizer only knows words from the text it was fitted on. Transforming ‘great battery and amazing camera’ gives a 1 for ‘battery’ and a 1 for ‘great’, and nothing for ‘amazing’ or ‘camera’.</li><li><strong>Word order is lost.</strong> The sentences ‘dog bites man’ and ‘man bites dog’ produce identical vectors, [1 1 1] for both, even though the meanings are opposite.</li></ul>
+      <p>A partial fix for the last point is <strong>n-grams</strong>, which count pairs of words as well as single words. With ngram_range=(1, 2), our vocabulary grows from 10 to 24 features. That captures some word order, at the cost of a much larger vocabulary.</p>
+      <figure class="post-img-wrap"><img alt="The Bag of Words matrix." class="post-img" loading="lazy" src="https://cdn-images-1.medium.com/max/1024/1*4fG3r9_2Hy_elgNgNgX5Bg.png"/><figcaption class="post-img-caption"><em>The Bag of Words matrix.</em></figcaption></figure>
+      <h2>Step 3: TF-IDF</h2>
+      <p>Look at the matrix again. The word ‘battery’ appears in three of the four reviews. Does it help tell the reviews apart? Not much. The word ‘died’ appears in only one review, so it’s far more distinctive.</p>
+      <p>Bag of Words treats a 1 for ‘battery’ and a 1 for ‘died’ as equally important. <strong>TF-IDF</strong> (term frequency, inverse document frequency) adjusts for that:</p>
+      <ul><li><strong>TF</strong>, the term frequency, is how often the word appears in this document.</li><li><strong>IDF</strong>, the inverse document frequency, is large for words that appear in few documents and small for words that appear in many.</li><li>The TF-IDF weight is TF multiplied by IDF.</li></ul>
+      <p>scikit-learn uses this version of IDF, with n as the number of documents and df as the number of documents containing the word:</p>
+      <figure class="post-img-wrap"><img alt="" class="post-img" loading="lazy" src="https://cdn-images-1.medium.com/max/994/1*h7M1R6dqLxxFXGSgh63UUg.png"/></figure>
+      <p>The added 1s are smoothing, which avoids dividing by zero. Some textbooks use the simpler log(n / df), so numbers can differ slightly between sources. After multiplying TF by IDF, scikit-learn also divides each document’s vector by its length (L2 normalization), so long and short documents are comparable.</p>
+      <h2>A hand calculation</h2>
+      <p>With n = 4 documents:</p>
+      <ul><li>‘battery’ appears in 3 documents: idf = ln(5/4) + 1 = <strong>1.2231</strong></li><li>‘great’, ‘fast’, ‘poor’, ‘delivery’ and ‘sound’ each appear in 2: idf = ln(5/3) + 1 = <strong>1.5108</strong></li><li>‘died’, ‘life’, ‘price’ and ‘slow’ each appear in 1: idf = ln(5/2) + 1 = <strong>1.9163</strong></li></ul>
+      <p>Now review 1: ‘great’ (twice), ‘battery’, ‘life’, ‘sound’. Multiply each count by its IDF:</p>
+      <figure class="post-img-wrap"><img alt="" class="post-img" loading="lazy" src="https://cdn-images-1.medium.com/max/478/1*8fHnuDqCmIF8YqDvNMaQiw.png"/></figure>
+      <p>The length of this vector is the square root of (1.223¹² + 3.021⁷² + 1.916³² + 1.510⁸²) = √16.58 ≈ 4.072. Divide each value by that length:</p>
+      <ul><li>battery: 1.2231 / 4.072 = <strong>0.300</strong></li><li>great: 3.0217 / 4.072 = <strong>0.742</strong></li><li>life: 1.9163 / 4.072 = <strong>0.471</strong></li><li>sound: 1.5108 / 4.072 = <strong>0.371</strong></li></ul>
+      <figure class="post-img-wrap"><img alt="Anatomy of a TF-IDF weight." class="post-img" loading="lazy" src="https://cdn-images-1.medium.com/max/1024/1*Z_CsVlrevBOCW4qLeszuWw.png"/><figcaption class="post-img-caption"><em>Anatomy of a TF-IDF weight.</em></figcaption></figure>
+      <p>Now let scikit-learn do the same thing and check that it agrees:</p>
+      <pre><code>tv = TfidfVectorizer()
+T = tv.fit_transform(docs)
+
+tfidf = pd.DataFrame(T.toarray(), columns=tv.get_feature_names_out(),
+                     index=['d1', 'd2', 'd3', 'd4']).round(3)
+print(tfidf)</code></pre>
+      <pre><code>battery  delivery   died   fast  great   life   poor  price   slow  sound
+d1    0.300     0.000  0.000  0.000  0.742  0.471  0.000  0.000  0.000  0.371
+d2    0.353     0.000  0.553  0.436  0.000  0.000  0.436  0.000  0.000  0.436
+d3    0.000     0.466  0.000  0.466  0.466  0.000  0.000  0.591  0.000  0.000
+d4    0.392     0.484  0.000  0.000  0.000  0.000  0.484  0.000  0.614  0.000</code></pre>
+      <p>The first row matches the hand calculation: 0.300, 0.742, 0.471 and 0.371. Each row also has length 1, because of the L2 normalization.</p>
+      <h2>What changed compared with Bag of Words?</h2>
+      <p>Take review 2, ‘Battery died fast, poor sound.’ In Bag of Words, all five of its words have a count of 1, so nothing stands out. With TF-IDF:</p>
+      <ul><li>‘died’ gets the highest weight, <strong>0.553</strong>, because it appears in only one review.</li><li>‘fast’, ‘poor’ and ‘sound’ each get <strong>0.436</strong>.</li><li>‘battery’ gets the lowest, <strong>0.353</strong>, because it appears in three of four reviews.</li></ul>
+      <p>The weights now point at what makes this review different: something died. That is the whole idea of TF-IDF in one example.</p>
+      <p>A fair warning, though: this is four reviews. With a corpus this small, IDF values are rough, and real corpora with thousands of documents give far more stable weights.</p>
+      <figure class="post-img-wrap"><img alt="Bag of Words vs TF-IDF on one review." class="post-img" loading="lazy" src="https://cdn-images-1.medium.com/max/1024/1*8RoNBN-wPvrQKoGnbxM9qg.png"/><figcaption class="post-img-caption"><em>Bag of Words vs TF-IDF on one review.</em></figcaption></figure>
+      <h2>When to use which</h2>
+      <figure class="post-img-wrap"><img alt="" class="post-img" loading="lazy" src="https://cdn-images-1.medium.com/max/1024/1*0NzXnnIgrMheZDO1ThDsXg.png"/></figure>
+      <p>Neither one understands meaning. ‘Great’ and ‘excellent’ are two unrelated columns, and negation is invisible. They are useful baselines, and many problems are well served by them, but modern approaches like word embeddings capture meaning that these can’t.</p>
+      <h2>One more rule: fit on training text only</h2>
+      <p>Just as with scaling numeric data, a vectorizer <strong>learns</strong> from text: its vocabulary, and for TF-IDF, its document frequencies. Fit it on the training documents only, then use transform on test documents. If you fit on everything, information from the test set leaks into the features. A scikit-learn Pipeline that puts the vectorizer before the model handles this for you.</p>
+      <h2>Common mistakes to avoid</h2>
+      <p><strong>1. Removing stop words blindly.</strong> Words like ‘not’ and ‘no’ can change a sentence’s meaning. Inspect the list first.</p>
+      <p><strong>2. Fitting the vectorizer on the full dataset.</strong> Fit on training text only, then transform the test set.</p>
+      <p><strong>3. Expecting word order to survive.</strong> Bag of Words and TF-IDF both throw it away. Try n-grams if order matters.</p>
+      <p><strong>4. Forgetting that unseen words vanish.</strong> New words in test or production text are ignored, so the vocabulary should come from enough representative text.</p>
+      <p><strong>5. Trusting TF-IDF weights from a tiny corpus.</strong> IDF needs many documents to be meaningful. Four reviews are for learning, not for conclusions.</p>
+      <p><strong>6. Comparing numbers across tools without checking the formula.</strong> Libraries differ in smoothing and normalization, so the same words can give slightly different TF-IDF values.</p>
+      <h2>Conclusion</h2>
+      <p>Bag of Words answers ‘which words are here, and how often?’ TF-IDF answers a better question: ‘which words here actually tell this document apart from the others?’ Neither understands language, but both turn text into numbers in a way you can inspect and calculate by hand, and that’s a good place to start.</p>
+      <p>What I’d suggest is working one TF-IDF value out by hand, as we did above. Once the formula is something you’ve computed yourself, the vectorizer stops being a black box.</p>
+      <p>I’m still learning NLP step by step, and I’d like to hear which part you’re working on right now: text cleaning, vectorizing, something else? Tell me in the comments.</p>
+      <p><a href="https://medium.com/data-science-collective/text-preprocessing-bag-of-words-and-tf-idf-explained-for-beginners-600ee1fd6b80">Read the original article on Medium</a></p>
+    </article>
+
+    <!-- READ NEXT -->
+    <section class="read-next">
+      <p class="read-next-label">Read next</p>
+      <div class="read-next-grid">
+        <a href="encoding-and-scaling.html" class="read-next-card next"><span class="read-next-card-dir">Next article</span><span class="read-next-card-title">When does a distance change units?</span></a>
+      </div>
+    </section>
+
+    <!-- POST FOOTER -->
+    <div class="post-footer">
+      <a href="../blog.html" class="post-back">
+        <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+        Back to Blog
+      </a>
+    </div>
+
+  </div>
+</main>
+
+<!-- BOTTOM DOCK -->
+<nav class="dock" id="bottom-dock">
+  <button class="dock-btn" onclick="window.location.href='../../index.html'" title="Home">
+    <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+  </button>
+  <button class="dock-btn on" onclick="window.location.href='../blog.html'" title="Blog">
+    <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+  </button>
+  <button class="dock-btn" onclick="window.location.href='../../index.html#projects'" title="Projects">
+    <svg viewBox="0 0 24 24"><path d="M3 3h8v8H3zm10 0h8v8h-8zM3 13h8v8H3zm10 0h8v8h-8z"/></svg>
+  </button>
+  <div class="dock-sep"></div>
+  <button class="dock-btn" onclick="window.location.href='../cli.html'" title="CLI Mode">
+    <svg viewBox="0 0 24 24"><path d="m8 5-1.5 1.5L11 11l-4.5 4.5L8 17l6-6zm5 10h6v2h-6z"/></svg>
+  </button>
+  <button class="dock-btn" onclick="toggleTheme()" title="Toggle theme"><span class="theme-icon"></span></button>
+</nav>
+
+<!-- SEARCH SHORTCUT -->
+<button class="search-float-btn" data-search-trigger title="Search (⌘K)">
+  <svg viewBox="0 0 24 24"><path d="M21 21l-4.35-4.35M16.65 16.65A7.5 7.5 0 1 0 2 9.5a7.5 7.5 0 0 0 14.65 7.15z" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+  Search <span class="search-inp-kbd">⌘K</span>
+</button>
+
+<!-- SEARCH MODAL -->
+<div class="search-overlay" id="search-overlay">
+  <div class="search-box">
+    <div class="search-input-row">
+      <svg viewBox="0 0 24 24"><path d="M21 21l-4.35-4.35M16.65 16.65A7.5 7.5 0 1 0 2 9.5a7.5 7.5 0 0 0 14.65 7.15z" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+      <input id="search-inp" class="search-inp" type="text" placeholder="Type a command or search..." autocomplete="off" spellcheck="false" />
+      <button class="search-close-btn" type="button" aria-label="Close search">×</button>
+      <span class="search-inp-kbd">ESC</span>
+    </div>
+    <div class="search-results" id="search-results"></div>
+    <div class="search-footer">
+      <span class="search-footer-kbd">↑↓</span> navigate &nbsp;
+      <span class="search-footer-kbd">↵</span> select &nbsp;
+      <span class="search-footer-kbd">ESC</span> close
+    </div>
+  </div>
+</div>
+
+<!-- SCRIPTS -->
+<script src="../../js/main.js"></script>
+</body>
+</html>

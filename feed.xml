@@ -3,11 +3,110 @@
   <channel>
     <title>Blog — Saurabh</title>
     <link>https://saurabhanand56.github.io/pages/blog.html</link>
-    <description>Thoughts on web development, AI, and building software.</description>
+    <description>Notes on data science, machine learning, and what I learn building and testing models.</description>
     <language>en-us</language>
     <copyright>© 2026 Saurabh</copyright>
-    <lastBuildDate>Sat, 03 May 2026 00:00:00 +0000</lastBuildDate>
+    <lastBuildDate>Sun, 29 Nov 2026 00:00:00 GMT</lastBuildDate>
     <atom:link href="https://saurabhanand56.github.io/feed.xml" rel="self" type="application/rss+xml"/>
+
+    <item>
+      <title>The Future of Data Science</title>
+      <link>https://saurabhanand56.github.io/pages/posts/future-of-data-science.html</link>
+      <guid>https://saurabhanand56.github.io/pages/posts/future-of-data-science.html</guid>
+      <pubDate>Sun, 29 Nov 2026 00:00:00 GMT</pubDate>
+      <category>Data Science</category>
+      <description>AI can draft a forecast in minutes. A crowded bus stop shows where the harder work begins: choosing what to measure, testing a prediction, and learning what changes after people act on it.</description>
+    </item>
+
+    <item>
+      <title>Ask the right question: the Decision Tree algorithm, in depth</title>
+      <link>https://saurabhanand56.github.io/pages/posts/decision-tree-splits.html</link>
+      <guid>https://saurabhanand56.github.io/pages/posts/decision-tree-splits.html</guid>
+      <pubDate>Fri, 06 Nov 2026 05:51:09 GMT</pubDate>
+      <category>Data Science</category>
+      <description>Which question separates the classes? This split produces two pure leaves. With only six orders, check the rule on fresh data before trusting it.</description>
+    </item>
+
+    <item>
+      <title>Naive, but not foolish: the Naive Bayes algorithm, explained with a security guard and a spam filter</title>
+      <link>https://saurabhanand56.github.io/pages/posts/naive-bayes-spam.html</link>
+      <guid>https://saurabhanand56.github.io/pages/posts/naive-bayes-spam.html</guid>
+      <pubDate>Mon, 02 Nov 2026 10:50:05 GMT</pubDate>
+      <category>Data Science</category>
+      <description>What does one word tell us? The filter starts with the base rate. Observing a word changes which messages belong in the denominator.</description>
+    </item>
+
+    <item>
+      <title>Don’t grade your own homework: cross-validation and hyperparameter tuning, explained with an exam paper</title>
+      <link>https://saurabhanand56.github.io/pages/posts/cross-validation-and-tuning.html</link>
+      <guid>https://saurabhanand56.github.io/pages/posts/cross-validation-and-tuning.html</guid>
+      <pubDate>Thu, 29 Oct 2026 11:31:41 GMT</pubDate>
+      <category>Data Science</category>
+      <description>Who gets to see the exam? Keep the test rows out of every tuning decision, including preprocessing.</description>
+    </item>
+
+    <item>
+      <title>Which number can you trust? Classification and regression metrics, explained with a smoke alarm</title>
+      <link>https://saurabhanand56.github.io/pages/posts/classification-and-regression-metrics.html</link>
+      <guid>https://saurabhanand56.github.io/pages/posts/classification-and-regression-metrics.html</guid>
+      <pubDate>Thu, 15 Oct 2026 15:35:29 GMT</pubDate>
+      <category>Data Science</category>
+      <description>How good is a silent alarm? Accuracy reaches 98% even though the alarm misses every event it was installed to detect.</description>
+    </item>
+
+    <item>
+      <title>Ask your neighbours: how K-nearest neighbors guesses without learning anything</title>
+      <link>https://saurabhanand56.github.io/pages/posts/k-nearest-neighbors.html</link>
+      <guid>https://saurabhanand56.github.io/pages/posts/k-nearest-neighbors.html</guid>
+      <pubDate>Mon, 12 Oct 2026 12:23:10 GMT</pubDate>
+      <category>Data Science</category>
+      <description>What would a similar flat rent for? Uniform-weight KNN regression averages the neighbours. The choice of distance determines which flats count as similar.</description>
+    </item>
+
+    <item>
+      <title>Text Preprocessing: Bag of Words and TF-IDF Explained for Beginners</title>
+      <link>https://saurabhanand56.github.io/pages/posts/bag-of-words-and-tfidf.html</link>
+      <guid>https://saurabhanand56.github.io/pages/posts/bag-of-words-and-tfidf.html</guid>
+      <pubDate>Sun, 11 Oct 2026 03:31:01 GMT</pubDate>
+      <category>Data Science</category>
+      <description>Which word helps identify a review? Both rows contain good. Inverse document frequency gives a rarer term such as coffee more weight.</description>
+    </item>
+
+    <item>
+      <title>Data Preprocessing: Encoding and Scaling Explained for Beginners</title>
+      <link>https://saurabhanand56.github.io/pages/posts/encoding-and-scaling.html</link>
+      <guid>https://saurabhanand56.github.io/pages/posts/encoding-and-scaling.html</guid>
+      <pubDate>Sat, 10 Oct 2026 06:41:33 GMT</pubDate>
+      <category>Data Science</category>
+      <description>When does a distance change units? Fit the scaling parameters on the training rows. Reuse those parameters for validation and prediction.</description>
+    </item>
+
+    <item>
+      <title>Pandas for Beginners: From a Messy Table to a First Insight</title>
+      <link>https://saurabhanand56.github.io/pages/posts/pandas-messy-table.html</link>
+      <guid>https://saurabhanand56.github.io/pages/posts/pandas-messy-table.html</guid>
+      <pubDate>Sat, 10 Oct 2026 05:29:02 GMT</pubDate>
+      <category>Data Science</category>
+      <description>What happened to the missing sale? Count the missing value alongside the mean. Turning it into zero would change the question.</description>
+    </item>
+
+    <item>
+      <title>Descriptive vs. Inferential Statistics: Two Ways to Understand Data</title>
+      <link>https://saurabhanand56.github.io/pages/posts/descriptive-and-inferential-statistics.html</link>
+      <guid>https://saurabhanand56.github.io/pages/posts/descriptive-and-inferential-statistics.html</guid>
+      <pubDate>Fri, 09 Oct 2026 15:38:02 GMT</pubDate>
+      <category>Data Science</category>
+      <description>Whose average did you calculate? A sample mean describes the respondents exactly. Generalising to a city requires a sampling argument.</description>
+    </item>
+
+    <item>
+      <title>Python Sets Tutorial: Create, Modify, and Master</title>
+      <link>https://saurabhanand56.github.io/pages/posts/python-sets.html</link>
+      <guid>https://saurabhanand56.github.io/pages/posts/python-sets.html</guid>
+      <pubDate>Thu, 25 Jun 2026 10:59:20 GMT</pubDate>
+      <category>Data Science</category>
+      <description>Who scored in both matches? Set intersection keeps a name only when it belongs to both sets.</description>
+    </item>
 
     <item>
       <title>How a Data Analyst Can Move into Data Science</title>
@@ -46,15 +145,6 @@
     </item>
 
     <item>
-      <title>The Future of Data Analytics</title>
-      <link>https://saurabhanand56.github.io/pages/posts/future-of-data-analytics.html</link>
-      <guid>https://saurabhanand56.github.io/pages/posts/future-of-data-analytics.html</guid>
-      <pubDate>Fri, 02 May 2025 00:00:00 +0000</pubDate>
-      <category>Data Analytics</category>
-      <description><![CDATA[How real-time pipelines, AI-augmented analysis, the lakehouse architecture, and the metrics layer are reshaping what it means to work with data — and what analysts need to learn next.]]></description>
-    </item>
-
-    <item>
       <title>Revenue Leakage Detection &amp; Pricing Optimization for E-Commerce</title>
       <link>https://saurabhanand56.github.io/pages/posts/revenue-leakage-detection.html</link>
       <guid>https://saurabhanand56.github.io/pages/posts/revenue-leakage-detection.html</guid>
@@ -81,5 +171,13 @@
       <description><![CDATA[Ask a question in plain English, get SQL generated by Gemini AI, run it against a real database, and receive a chart plus a business insight — all in one Streamlit app.]]></description>
     </item>
 
+    <item>
+      <title>The Future of Data Analytics</title>
+      <link>https://saurabhanand56.github.io/pages/posts/future-of-data-analytics.html</link>
+      <guid>https://saurabhanand56.github.io/pages/posts/future-of-data-analytics.html</guid>
+      <pubDate>Fri, 02 May 2025 00:00:00 +0000</pubDate>
+      <category>Data Analytics</category>
+      <description><![CDATA[How real-time pipelines, AI-augmented analysis, the lakehouse architecture, and the metrics layer are reshaping what it means to work with data — and what analysts need to learn next.]]></description>
+    </item>
   </channel>
 </rss>

@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ask the right question: the Decision Tree algorithm, in depth — Saurabh</title>
+  <meta name="description" content="This split produces two pure leaves. With only six orders, check the rule on fresh data before trusting it." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../css/style.css" />
+  <link rel="stylesheet" href="../../css/post.css" />
+  <script>(function(){const t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t);})();</script>
+  <link rel="canonical" href="https://medium.com/data-science-collective/ask-the-right-question-the-decision-tree-algorithm-in-depth-0594fe4538f8" />
+</head>
+<body>
+
+<!-- TOP NAV -->
+<nav class="top-nav" id="top-nav">
+  <div class="wrap nav-row">
+    <a href="../../index.html" class="nav-logo" title="Home" aria-label="Home">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+    </a>
+    <button class="nav-btn nav-theme-mobile" onclick="toggleTheme()" title="Toggle theme"><span class="theme-icon"></span></button>
+    <button class="nav-toggle" id="nav-toggle" aria-label="Open menu" aria-expanded="false"><span></span></button>
+    <div class="nav-right">
+      <a href="../blog.html" class="nav-link active">Blog</a>
+      <a href="../../index.html#projects" class="nav-link">Projects</a>
+      <a href="../../index.html#contact" class="nav-link">Contact</a>
+      <a href="../cli.html" class="nav-link" style="font-family:var(--f-mono);font-size:12px">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="m8 5-1.5 1.5L11 11l-4.5 4.5L8 17l6-6z"/><path d="M13 15h6v2h-6z"/></svg>CLI
+      </a>
+      <button class="nav-search-btn" data-search-trigger title="Search (⌘K)">
+        <svg viewBox="0 0 24 24"><path d="M21 21l-4.35-4.35M16.65 16.65A7.5 7.5 0 1 0 2 9.5a7.5 7.5 0 0 0 14.65 7.15z" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+        Search <span class="nav-search-kbd">⌘K</span>
+      </button>
+      <button class="nav-btn" onclick="toggleTheme()" title="Toggle theme"><span class="theme-icon"></span></button>
+    </div>
+  </div>
+  <div class="mobile-nav-panel" id="mobile-nav-panel" aria-hidden="true">
+    <a href="../blog.html" class="nav-link active">Blog</a>
+    <a href="../../index.html#projects" class="nav-link">Projects</a>
+    <a href="../../index.html#contact" class="nav-link">Contact</a>
+    <a href="../cli.html" class="nav-link" style="font-family:var(--f-mono);font-size:12px">CLI</a>
+    <button class="nav-search-btn" data-search-trigger>Search <span class="nav-search-kbd">⌘K</span></button>
+  </div>
+</nav>
+
+<!-- POST CONTENT -->
+<main class="post-main">
+  <div class="post-wrap">
+
+    <!-- BACK LINK -->
+    <a href="../blog.html" class="post-back">
+      <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+      Back to Blog
+    </a>
+
+    <!-- POST HEADER -->
+    <header class="post-header">
+      <span class="post-cat">Data Science</span>
+      <h1 class="post-title">Ask the right question: the Decision Tree algorithm, in depth</h1>
+      <div class="post-meta">
+        <span>Nov 6, 2026</span>
+        <span class="post-meta-dot">·</span>
+        <span>16 min read</span>
+        <span class="post-meta-dot">·</span>
+        <span>Saurabh</span>
+      </div>
+    </header>
+
+    <!-- POST BODY -->
+    <article class="post-body">
+      <h2>How a tree picks its questions, why it memorises if you let it, and how to stop that</h2>
+      <figure class="post-img-wrap"><img alt="" class="post-img" loading="lazy" src="https://cdn-images-1.medium.com/max/1024/1*7GfnATdveg2VVOM1p-LlGA.png"/></figure>
+      <p>Dev was twelve when he realised his uncle was cheating at twenty questions.</p>
+      <p>Every time they played, Dev would think of something, and his uncle would guess it in about eight questions. Dev tried to be tricky. He picked a teapot. He picked a cricket stump. He picked the number of stairs in their building. His uncle still got it.</p>
+      <p>“How?” Dev finally demanded.</p>
+      <p>His uncle smiled. “I never ask a question that most things would answer the same way. ‘Is it a cat?’ is a terrible first question, because the answer is almost always no. ‘Is it alive?’ is a good one. It cuts the whole world in half.”</p>
+      <p>He wasn’t cheating. He was choosing, at every step, the question that left him with the least confusion. Then he asked the next question inside the smaller world, and the next, and the next.</p>
+      <p>That is the entire idea behind the <strong>decision tree</strong>, one of the most widely used algorithms in machine learning. A decision tree plays twenty questions with your data, and learns which questions to ask first.</p>
+      <p><em>Dev and his uncle are invented characters I made up to explain the idea. The code and the numbers later in this article are real.</em></p>
+      <p>I’m learning data science one step at a time, and decision trees were one of the first algorithms where I could read the model’s logic as plain sentences. For this article I wanted to go beyond “it’s a flowchart”. So I worked an example out by hand, checked it against scikit-learn, and ran experiments on real datasets to see how deep to grow a tree, how it overfits, and how it can be pruned.</p>
+      <h2>Which question separates the classes?</h2>
+      <p>Six orders came back from the warehouse. Three arrived broken. If a tree gets one question about the packaging, which question should it ask?</p>
+      <figure class="post-img-wrap"><img alt="All orders: 3 broken / 6 orders; Glass, no padding: 3 broken / 3 orders; Other packaging: 0 broken / 3 orders" class="post-img" src="../../assets/decision-tree-splits.svg"/><figcaption class="post-img-caption">This split produces two pure leaves. With only six orders, check the rule on fresh data before trusting it.</figcaption></figure>
+      <h2>What this article covers</h2>
+      <ol><li>What a tree is, and its parts.</li><li>How it chooses a question: Gini impurity and entropy, worked by hand.</li><li>How the whole tree is built, and when it stops.</li><li>A real tree on the iris dataset, and why it draws rectangles.</li><li>Overfitting, and the settings that control it.</li><li>Pruning, with real numbers.</li><li>Regression trees.</li><li>Feature importance, and what it can’t tell you.</li><li>Why a single tree is unstable, and how a forest fixes it.</li><li>Strengths, weaknesses and when to use it.</li></ol>
+      <h2>A tree is a flowchart that learns itself</h2>
+      <p>Here’s a tiny decision tree. I invented ten days of data about whether someone plays outside, based on two questions: is it raining, and is it windy?</p>
+      <figure class="post-img-wrap"><img alt="The parts of a tree. The data is invented, and the numbers are real calculations on it." class="post-img" loading="lazy" src="https://cdn-images-1.medium.com/max/1024/1*YA6L0ns8Cy1fmrGqa52Nkg.png"/><figcaption class="post-img-caption"><em>The parts of a tree. The data is invented, and the numbers are real calculations on it.</em></figcaption></figure>
+      <p>The vocabulary is small:</p>
+      <ul><li>The <strong>root node</strong> is the first question.</li><li>Each <strong>branch</strong> is one possible answer.</li><li>An <strong>internal node</strong> asks another question.</li><li>A <strong>leaf</strong> asks nothing more. It just gives an answer.</li></ul>
+      <p>To predict, you start at the root and follow the answers down until you land in a leaf. That’s it. Nobody can complain that a decision tree is a black box, because you can print it out and read it.</p>
+      <p>The real question is how the tree knows to ask “Is it raining?” before “Is it windy?”. That’s what the next section is about.</p>
+      <h2>How the tree picks a question</h2>
+      <p>At every box, the tree needs a way to measure how <em>mixed up</em> the answers are. That measure is called <strong>impurity</strong>.</p>
+      <p>If every day in a box has the same answer, say all “stay in”, the box is <strong>pure</strong>. If half the days say “play” and half say “stay in”, it’s as mixed as it can be. The tree wants to ask questions that make the boxes below it as pure as possible.</p>
+      <p>There are two common ways to measure impurity. Both use p, the share of each answer in the box.</p>
+      <p><strong>Gini impurity:</strong></p>
+      <pre><code>Gini = 1 - (sum of p squared)</code></pre>
+      <p><strong>Entropy:</strong></p>
+      <pre><code>Entropy = - (sum of p x log2(p))</code></pre>
+      <p>Take my ten days. Five are “play” and five are “stay in”. So for the root box:</p>
+      <ul><li>Gini = 1 — (0.⁵² + 0.⁵²) = <strong>0.50</strong></li><li>Entropy = <strong>1.00</strong></li></ul>
+      <p>Both are at their maximum for two classes, because the mix is 50/50.</p>
+      <p>Now try each question, and calculate the impurity of the boxes it creates. We take a weighted average, because a box with more days counts for more.</p>
+      <p><strong>Question A: “Is it raining?”</strong></p>
+      <ul><li>Rainy days: 4 days, all “stay in”. Gini = 0.</li><li>Dry days: 6 days, 5 “play” and 1 “stay in”. Gini = 1 — (5/6)² — (1/6)² = 0.278.</li><li>Weighted Gini = (4/10 x 0) + (6/10 x 0.278) = <strong>0.167</strong>.</li></ul>
+      <p><strong>Question B: “Is it windy?”</strong></p>
+      <ul><li>Windy days: 4 days, 1 “play” and 3 “stay in”. Gini = 0.375.</li><li>Calm days: 6 days, 4 “play” and 2 “stay in”. Gini = 0.444.</li><li>Weighted Gini = (4/10 x 0.375) + (6/10 x 0.444) = <strong>0.417</strong>.</li></ul>
+      <p>The <strong>gain</strong> from a question is how much impurity drops: the parent’s impurity minus the weighted impurity afterwards.</p>
+      <figure class="post-img-wrap"><img alt="Both measures prefer “Raining?”." class="post-img" loading="lazy" src="https://cdn-images-1.medium.com/max/1024/1*RNlPDdEFIS1r728VRVTLhQ.png"/><figcaption class="post-img-caption"><em>Both measures prefer “Raining?”.</em></figcaption></figure>
+      <p>“Raining?” drops Gini from 0.50 to 0.167, a gain of 0.33. “Windy?” only drops it to 0.417, a gain of 0.08. With entropy, the information gain is 0.61 for raining against 0.12 for windy. Both measures agree, so the root of the tree is “Is it raining?”.</p>
+      <p>Gini and entropy almost always choose the same question. Gini is the default in scikit-learn and is slightly cheaper to compute, because it has no logarithm.</p>
+      <h2>Checking it against scikit-learn</h2>
+      <p>I don’t fully trust a hand calculation until a library agrees with it:</p>
+      <pre><code>import numpy as np
+from sklearn.tree import DecisionTreeClassifier, export_text
+
+# columns: raining (1 = yes), windy (1 = yes), play (1 = yes)
+rows = [(0,0,1), (0,0,1), (0,1,1), (0,1,0), (0,0,1),
+        (1,0,0), (1,1,0), (1,0,0), (1,1,0), (0,0,1)]
+X = np.array([r[:2] for r in rows])
+y = np.array([r[2] for r in rows])
+tree = DecisionTreeClassifier(criterion="gini", random_state=0).fit(X, y)
+print(export_text(tree, feature_names=["raining", "windy"]))
+print(tree.tree_.impurity.round(3))</code></pre>
+      <p>The tree’s first split was on raining, and the impurities printed for the nodes were 0.5, 0.278, 0, 0.5 and 0, matching my calculations. Switching to criterion="entropy" gave the same tree.</p>
+      <p>One detail: the last leaf has one “play” and one “stay in”, a perfect tie. The tree can’t separate them, because the two questions are already used. In that case scikit-learn predicts the class with the lower label, which here was “stay in”.</p>
+      <h2>Building the whole tree</h2>
+      <p>Once you know how to pick one question, building the whole tree is just repeating it:</p>
+      <ol><li>Look at the data in the current box.</li><li>Try every possible question on every feature, and keep the one with the biggest gain.</li><li>Split the data into two boxes.</li><li>Do the same thing inside each new box.</li><li>Stop when a stopping rule says so.</li></ol>
+      <p>For a number feature like “petal width”, a question is a threshold: “is petal width at most 0.8?”. The tree tries thresholds between the values it has seen and picks the best.</p>
+      <p>Notice that the tree is <strong>greedy</strong>. At each step it picks the best question <em>right now</em>, without checking whether a different first question might give a better tree overall. That keeps it fast. It also means a tree isn’t guaranteed to be the best possible tree.</p>
+      <p>scikit-learn uses an optimised version of an algorithm called CART (Classification and Regression Trees). It always makes two-way splits.</p>
+      <p>The stopping rules matter a lot, and we’ll see why shortly. By default, scikit-learn has none, apart from “stop when a box is pure”. Keep that in mind.</p>
+      <h2>A real tree on the iris dataset</h2>
+      <p>For a real example, I trained a tree on the classic iris dataset, with a maximum depth of 2:</p>
+      <pre><code>from sklearn.datasets import load_iris
+from sklearn.tree import DecisionTreeClassifier, export_text
+
+X, y = load_iris(return_X_y=True)
+names = load_iris().feature_names
+tree = DecisionTreeClassifier(max_depth=2, random_state=0).fit(X, y)
+print(export_text(tree, feature_names=names))
+print(tree.score(X, y))</code></pre>
+      <p>The output is this readable set of rules:</p>
+      <pre><code>|--- petal width (cm) &lt;= 0.80
+|   |--- class: 0
+|--- petal width (cm) &gt;  0.80
+|   |--- petal width (cm) &lt;= 1.75
+|   |   |--- class: 1
+|   |--- petal width (cm) &gt;  1.75
+|   |   |--- class: 2</code></pre>
+      <p>Out of four available features, the tree used only petal width, with two cut-offs (0.8 and 1.75), and it classified 96.0% of the training flowers correctly. That’s a whole model you can read aloud in one breath.</p>
+      <h2>Why trees draw rectangles</h2>
+      <p>To see what the tree is doing in space, I trained trees of different depths on just two features, petal length and petal width, so I could draw them. I held back 30% of the flowers (45 of them) for testing.</p>
+      <figure class="post-img-wrap"><img alt="Each extra level of depth cuts the space into smaller boxes." class="post-img" loading="lazy" src="https://cdn-images-1.medium.com/max/1024/1*gUMb0VikE5Sxb_hU7co4Ew.png"/><figcaption class="post-img-caption"><em>Each extra level of depth cuts the space into smaller boxes.</em></figcaption></figure>
+      <p>Here’s the animation of the tree growing:</p>
+      <figure class="post-img-wrap"><img alt="More depth, more boxes, more nodes." class="post-img" loading="lazy" src="https://cdn-images-1.medium.com/max/700/1*mIOvt5YhLZLfao5xRIA2oA.gif"/><figcaption class="post-img-caption"><em>More depth, more boxes, more nodes.</em></figcaption></figure>
+      <p>A tree of depth 1 makes a single cut and scores 66.7% on both train and test, because it can only separate one species from the other two. At depth 2, training accuracy jumps to 97.1% and test accuracy to 88.9%. At depth 3 they reach 98.1% and 93.3%. With no depth limit, the tree grows to 13 nodes, and training accuracy reaches 99.0% while test accuracy stays at 93.3%.</p>
+      <p>Two things to notice. First, every boundary is a straight line parallel to an axis, because each question looks at one feature at a time. A tree can’t draw a diagonal line directly. It has to approximate one with a staircase of rectangles. Second, with only 45 test flowers, one flower is about 2.2 points of accuracy, so don’t read too much into small differences.</p>
+      <h2>The danger: a tree that memorises</h2>
+      <p>The tree on iris was small. What happens if we let a tree grow freely on a harder dataset? I used the wine dataset (178 wines, 13 chemical measurements, 3 types) and tried different maximum depths. For each depth, I compared accuracy on the training data against 5-fold cross-validated accuracy:</p>
+      <pre><code>from sklearn.datasets import load_wine
+from sklearn.model_selection import StratifiedKFold, cross_validate
+from sklearn.tree import DecisionTreeClassifier
+
+X, y = load_wine(return_X_y=True)
+skf = StratifiedKFold(5, shuffle=True, random_state=42)
+for depth in [1, 2, 3, 4, 5, 6, 8, 10, None]:
+    cv = cross_validate(
+        DecisionTreeClassifier(max_depth=depth, random_state=0),
+        X, y, cv=skf, return_train_score=True,
+    )
+    print(depth, cv["train_score"].mean(), cv["test_score"].mean())</code></pre>
+      <figure class="post-img-wrap"><img alt="Training accuracy keeps climbing. The score that counts doesn’t." class="post-img" loading="lazy" src="https://cdn-images-1.medium.com/max/1024/1*lVYW-jrUj47VsMH-p3fTeg.png"/><figcaption class="post-img-caption"><em>Training accuracy keeps climbing. The score that counts doesn’t.</em></figcaption></figure>
+      <p>The numbers tell the story:</p>
+      <ul><li>At depth 1, the tree is too simple: 67.8% training and 62.3% cross-validated.</li><li>At depth 3, training accuracy was 98.7% and cross-validated accuracy peaked at <strong>92.1%</strong>.</li><li>From depth 5 on, training accuracy hit <strong>100%</strong>, but cross-validated accuracy settled at 88.8%.</li></ul>
+      <p>The fully grown tree has <em>memorised</em> the training data. Every leaf is perfectly pure, even where that purity comes from a few unusual wines. That’s overfitting, and it is the main weakness of decision trees.</p>
+      <p>It’s Dev’s little sister’s mistake. Her first question in twenty questions is always “Is it Bruno, the neighbour’s dog?” because Bruno was the answer last time. It’s a brilliant question for last week’s game and useless for this one.</p>
+      <p>Notice, too, that the spread was large. At depth 3 the cross-validated accuracy had a standard deviation of 5.5 points across folds. With only 178 wines, even a “best” depth is a rough estimate.</p>
+      <h2>The knobs that control the size of a tree</h2>
+      <p>Because an unlimited tree overfits, scikit-learn gives you several settings to restrain it:</p>
+      <ul><li>max_depth: the longest path from the root to a leaf.</li><li>min_samples_split: how many samples a box needs before it's allowed to split.</li><li>min_samples_leaf: the minimum number of samples a leaf must contain.</li><li>max_leaf_nodes: the maximum number of leaves.</li><li>ccp_alpha: a penalty for tree size, used in pruning (see below).</li></ul>
+      <p>The first four stop the tree early. This is called <strong>pre-pruning</strong>. You set limits, and the tree stops growing when it hits them. They’re usually tuned with cross-validation, as in my earlier article on cross-validation and tuning.</p>
+      <h2>Pruning: grow it, then trim it</h2>
+      <p>The other approach is <strong>post-pruning</strong>. You let the tree grow fully, then cut back the branches that don’t earn their place. scikit-learn does this with <em>cost-complexity pruning</em>. Each possible cut has a cost in training accuracy and a saving in tree size, and the ccp_alpha setting says how much you're willing to pay per extra leaf. A bigger alpha means a smaller tree.</p>
+      <p>I trained on 75% of the wine data, kept 25% (45 wines) for testing, and let cross-validation choose alpha:</p>
+      <pre><code>from sklearn.model_selection import train_test_split, cross_val_score
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.25, random_state=42, stratify=y
+)
+full = DecisionTreeClassifier(random_state=0).fit(X_train, y_train)
+path = full.cost_complexity_pruning_path(X_train, y_train)
+alphas = np.unique(np.round(path.ccp_alphas, 5))
+scores = [
+    cross_val_score(DecisionTreeClassifier(random_state=0, ccp_alpha=a),
+                    X_train, y_train, cv=skf).mean()
+    for a in alphas
+]
+best_alpha = alphas[int(np.argmax(scores))]
+pruned = DecisionTreeClassifier(random_state=0, ccp_alpha=best_alpha).fit(X_train, y_train)</code></pre>
+      <p>The full tree had 15 nodes and a depth of 4. Cross-validation picked an alpha of about 0.0146, and the pruned tree had <strong>9 nodes</strong> and a depth of 3. On the test set, both scored 95.6%.</p>
+      <p>So pruning removed 40% of the nodes without changing the test score. That’s a good result, but I’d be careful about calling it a win. With 45 test wines, 95.6% is 43 correct predictions, and the two trees may simply have made the same mistakes. A simpler tree that does as well is easier to read and less likely to be fragile, which is the real prize.</p>
+      <p>I should also confess something. I also tried a depth-3 tree on the same split and it scored 97.8% on the test set, better than both. But its cross-validated score was only 92.1%, as shown earlier. One lucky test split can flatter a model by a few points. The lesson is the same as in my cross-validation article: don’t tune a tree against one test split.</p>
+      <h2>Regression trees: a staircase of averages</h2>
+      <p>Trees can also predict numbers. A <strong>regression tree</strong> works the same way, but there are two differences:</p>
+      <ul><li>Instead of Gini or entropy, it measures how spread out the numbers in a box are (the variance, or equivalently the squared error).</li><li>A leaf predicts the <strong>average</strong> of the training values inside it.</li></ul>
+      <p>To see this, I made up 60 noisy points around a sine wave and fitted trees of different depths:</p>
+      <pre><code>from sklearn.tree import DecisionTreeRegressor
+
+rng = np.random.default_rng(3)
+x = np.sort(rng.uniform(0, 6, 60))
+y = np.sin(x) + rng.normal(0, 0.3, 60)
+for depth in [2, 4, None]:
+    model = DecisionTreeRegressor(max_depth=depth, random_state=0)
+    model.fit(x.reshape(-1, 1), y)</code></pre>
+      <figure class="post-img-wrap"><img alt="The data is invented. The steps are the leaves, and each step height is an average." class="post-img" loading="lazy" src="https://cdn-images-1.medium.com/max/1024/1*0fWwY_ubgAA8g9rw6IqEIQ.png"/><figcaption class="post-img-caption"><em>The data is invented. The steps are the leaves, and each step height is an average.</em></figcaption></figure>
+      <p>A shallow tree makes only a few steps and misses the shape of the wave. With no limit, every point gets its own step, so the line chases the noise. The reasonable one is in the middle.</p>
+      <p>I saw the same pattern on the diabetes dataset, where the target is a disease progression score. I held out 25% of the data and compared depths:</p>
+      <ul><li>Depth 2: training R-squared 0.44, test R-squared 0.36.</li><li>Depth 3: training 0.51, test 0.37.</li><li>Depth 5: training 0.69, test 0.22.</li><li>No limit: training <strong>1.00</strong>, test <strong>0.01</strong>.</li></ul>
+      <p>An unlimited tree explained all of the training data and almost none of the test data. For comparison, plain linear regression reached about 0.48 on the same split, so a tree isn’t automatically better for numbers.</p>
+      <p>One more fact about regression trees: they can’t extrapolate. A tree predicts averages of values it has already seen, so it can never predict something higher than the highest training value. If your data is trending upwards and you need forecasts beyond the range you have, a tree will flatten out.</p>
+      <h2>Feature importance, and what it can’t tell you</h2>
+      <p>A tree tracks how much each feature reduced impurity across all its splits. Add those up and you get <strong>feature importance</strong>. I looked at it for a depth-3 tree on the wine training data:</p>
+      <pre><code>tree = DecisionTreeClassifier(max_depth=3, random_state=0).fit(X_train, y_train)
+for name, imp in sorted(zip(load_wine().feature_names, tree.feature_importances_),
+                        key=lambda t: -t[1])[:4]:
+    print(name, round(imp, 3))</code></pre>
+      <p>Flavanoids came out at 41.9%, colour intensity at 41.1%, proline at 10.2% and od280/od315_of_diluted_wines at 2.3%. So two features did almost all the work in that tree.</p>
+      <p>That’s useful, but handle it carefully:</p>
+      <ul><li>Importance describes <em>this tree</em>. A different tree might rank features differently, as the next section shows.</li><li>If two features carry the same information, the tree may pick one and give the other almost nothing. A low score doesn’t mean a feature is useless.</li><li>It tells you what the model used, not what <em>causes</em> the outcome.</li></ul>
+      <h2>The weakness: a tree changes its mind easily</h2>
+      <p>Here is the experiment that surprised me most. I took the wine data and drew 20 random samples, each using a random 80% of the wines. I grew a full tree on each and looked at which question each tree asked first:</p>
+      <pre><code>from collections import Counter
+
+names = load_wine().feature_names
+roots = Counter()
+for seed in range(20):
+    rng = np.random.default_rng(seed)
+    idx = rng.choice(len(y), int(0.8 * len(y)), replace=False)
+    tree = DecisionTreeClassifier(random_state=0).fit(X[idx], y[idx])
+    roots[names[tree.tree_.feature[0]]] += 1
+print(roots)</code></pre>
+      <figure class="post-img-wrap"><img alt="Same dataset, slightly different samples, different trees." class="post-img" loading="lazy" src="https://cdn-images-1.medium.com/max/1024/1*BF6gS3XvtcKJ_k-i11kioA.png"/><figcaption class="post-img-caption"><em>Same dataset, slightly different samples, different trees.</em></figcaption></figure>
+      <p>Proline was the root question in 13 of the 20 trees, colour intensity in 6, and alcohol in 1. Removing 20% of the wines was enough to change the very first question in 7 out of 20 trees. Since every later question depends on the first, the whole tree changes with it.</p>
+      <p>That’s called <strong>high variance</strong>, and it’s the reason decision trees are rarely used alone for serious prediction. The fix is to build many trees on different samples and let them vote. That’s a <strong>random forest</strong>. On the same wine data, with 5-fold cross-validation:</p>
+      <ul><li>A fully grown tree scored 88.8%.</li><li>A tree limited to depth 3 scored 92.1%.</li><li>A random forest of 100 trees scored <strong>97.7%</strong>.</li></ul>
+      <p>A single tree is easy to explain. A forest is much more accurate. You often give up one to get the other.</p>
+      <h2>Strengths and weaknesses</h2>
+      <p><strong>Why people like decision trees:</strong></p>
+      <ul><li>You can read them. This is rare, and it matters when you have to explain a decision.</li><li>They need almost no preparation. You don’t have to scale features, and they handle a mix of feature types well (though scikit-learn expects categories to be encoded as numbers first).</li><li>They capture interactions between features naturally, because later questions depend on earlier answers.</li><li>They’re fast to train and to predict.</li></ul>
+      <p><strong>Why people are careful with them:</strong></p>
+      <ul><li>They overfit if left alone, as we saw with the wine data.</li><li>They’re unstable, as the 20-sample experiment showed.</li><li>Their boundaries are axis-aligned, so diagonal patterns need many splits.</li><li>Regression trees can’t extrapolate.</li><li>On imbalanced data, the tree can favour the biggest class. You can set class_weight to help, and as always you should look at recall and precision, not accuracy alone.</li></ul>
+      <p><strong>A practical recipe:</strong></p>
+      <ol><li>Start with a depth-limited tree and read its rules.</li><li>Tune max_depth, min_samples_leaf or ccp_alpha with cross-validation, not with a single split.</li><li>Compare against a baseline and against a random forest. If the forest wins by a lot, decide whether you need the readability more than the accuracy.</li></ol>
+      <h2>Back to twenty questions</h2>
+      <p>A few weeks later, Dev’s little sister decided to beat their uncle. She had studied. She had memorised every answer from every game they had ever played.</p>
+      <p>Her first question was “Is it Bruno?”</p>
+      <p>The answer was a stapler.</p>
+      <p>Her uncle laughed. “You learned the old games, but not how to play. Ask something that splits the world in half, and ask the next question inside the half that’s left.”</p>
+      <p>That’s the whole story of the decision tree. The algorithm doesn’t find the answers. It learns which questions are worth asking, in what order, and (if you’re careful) when to stop.</p>
+      <p><em>Thanks to my trainer, my mentor and Innomatics for the push to keep learning and exploring. If you’re also learning data science in public, follow along for more beginner-friendly breakdowns.</em></p>
+      <h2>Resources</h2>
+      <ul><li>scikit-learn documentation, decision trees: <a href="https://scikit-learn.org/stable/modules/tree.html">https://scikit-learn.org/stable/modules/tree.html</a></li><li>scikit-learn example, post-pruning decision trees with cost-complexity pruning: <a href="https://scikit-learn.org/stable/auto_examples/tree/plot_cost_complexity_pruning.html">https://scikit-learn.org/stable/auto_examples/tree/plot_cost_complexity_pruning.html</a></li><li>scikit-learn documentation, bundled datasets: <a href="https://scikit-learn.org/stable/datasets/toy_dataset.html">https://scikit-learn.org/stable/datasets/toy_dataset.html</a></li><li>L. Breiman, J. Friedman, R. Olshen and C. Stone, “Classification and Regression Trees” (1984), the book behind CART</li></ul>
+      <p><a href="https://medium.com/data-science-collective/ask-the-right-question-the-decision-tree-algorithm-in-depth-0594fe4538f8">Read the original article on Medium</a></p>
+    </article>
+
+    <!-- READ NEXT -->
+    <section class="read-next">
+      <p class="read-next-label">Read next</p>
+      <div class="read-next-grid">
+        <a href="naive-bayes-spam.html" class="read-next-card next"><span class="read-next-card-dir">Next article</span><span class="read-next-card-title">What does one word tell us?</span></a>
+      </div>
+    </section>
+
+    <!-- POST FOOTER -->
+    <div class="post-footer">
+      <a href="../blog.html" class="post-back">
+        <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+        Back to Blog
+      </a>
+    </div>
+
+  </div>
+</main>
+
+<!-- BOTTOM DOCK -->
+<nav class="dock" id="bottom-dock">
+  <button class="dock-btn" onclick="window.location.href='../../index.html'" title="Home">
+    <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+  </button>
+  <button class="dock-btn on" onclick="window.location.href='../blog.html'" title="Blog">
+    <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+  </button>
+  <button class="dock-btn" onclick="window.location.href='../../index.html#projects'" title="Projects">
+    <svg viewBox="0 0 24 24"><path d="M3 3h8v8H3zm10 0h8v8h-8zM3 13h8v8H3zm10 0h8v8h-8z"/></svg>
+  </button>
+  <div class="dock-sep"></div>
+  <button class="dock-btn" onclick="window.location.href='../cli.html'" title="CLI Mode">
+    <svg viewBox="0 0 24 24"><path d="m8 5-1.5 1.5L11 11l-4.5 4.5L8 17l6-6zm5 10h6v2h-6z"/></svg>
+  </button>
+  <button class="dock-btn" onclick="toggleTheme()" title="Toggle theme"><span class="theme-icon"></span></button>
+</nav>
+
+<!-- SEARCH SHORTCUT -->
+<button class="search-float-btn" data-search-trigger title="Search (⌘K)">
+  <svg viewBox="0 0 24 24"><path d="M21 21l-4.35-4.35M16.65 16.65A7.5 7.5 0 1 0 2 9.5a7.5 7.5 0 0 0 14.65 7.15z" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+  Search <span class="search-inp-kbd">⌘K</span>
+</button>
+
+<!-- SEARCH MODAL -->
+<div class="search-overlay" id="search-overlay">
+  <div class="search-box">
+    <div class="search-input-row">
+      <svg viewBox="0 0 24 24"><path d="M21 21l-4.35-4.35M16.65 16.65A7.5 7.5 0 1 0 2 9.5a7.5 7.5 0 0 0 14.65 7.15z" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+      <input id="search-inp" class="search-inp" type="text" placeholder="Type a command or search..." autocomplete="off" spellcheck="false" />
+      <button class="search-close-btn" type="button" aria-label="Close search">×</button>
+      <span class="search-inp-kbd">ESC</span>
+    </div>
+    <div class="search-results" id="search-results"></div>
+    <div class="search-footer">
+      <span class="search-footer-kbd">↑↓</span> navigate &nbsp;
+      <span class="search-footer-kbd">↵</span> select &nbsp;
+      <span class="search-footer-kbd">ESC</span> close
+    </div>
+  </div>
+</div>
+
+<!-- SCRIPTS -->
+<script src="../../js/main.js"></script>
+</body>
+</html>

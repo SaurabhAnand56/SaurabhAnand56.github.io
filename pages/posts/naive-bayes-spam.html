@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Naive, but not foolish: the Naive Bayes algorithm, explained with a security guard and a spam filter — Saurabh</title>
+  <meta name="description" content="The filter starts with the base rate. Observing a word changes which messages belong in the denominator." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../css/style.css" />
+  <link rel="stylesheet" href="../../css/post.css" />
+  <script>(function(){const t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t);})();</script>
+  <link rel="canonical" href="https://medium.com/data-and-beyond/naive-but-not-foolish-the-naive-bayes-algorithm-explained-with-a-security-guard-and-a-spam-721c48e0c382" />
+</head>
+<body>
+
+<!-- TOP NAV -->
+<nav class="top-nav" id="top-nav">
+  <div class="wrap nav-row">
+    <a href="../../index.html" class="nav-logo" title="Home" aria-label="Home">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+    </a>
+    <button class="nav-btn nav-theme-mobile" onclick="toggleTheme()" title="Toggle theme"><span class="theme-icon"></span></button>
+    <button class="nav-toggle" id="nav-toggle" aria-label="Open menu" aria-expanded="false"><span></span></button>
+    <div class="nav-right">
+      <a href="../blog.html" class="nav-link active">Blog</a>
+      <a href="../../index.html#projects" class="nav-link">Projects</a>
+      <a href="../../index.html#contact" class="nav-link">Contact</a>
+      <a href="../cli.html" class="nav-link" style="font-family:var(--f-mono);font-size:12px">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="m8 5-1.5 1.5L11 11l-4.5 4.5L8 17l6-6z"/><path d="M13 15h6v2h-6z"/></svg>CLI
+      </a>
+      <button class="nav-search-btn" data-search-trigger title="Search (⌘K)">
+        <svg viewBox="0 0 24 24"><path d="M21 21l-4.35-4.35M16.65 16.65A7.5 7.5 0 1 0 2 9.5a7.5 7.5 0 0 0 14.65 7.15z" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+        Search <span class="nav-search-kbd">⌘K</span>
+      </button>
+      <button class="nav-btn" onclick="toggleTheme()" title="Toggle theme"><span class="theme-icon"></span></button>
+    </div>
+  </div>
+  <div class="mobile-nav-panel" id="mobile-nav-panel" aria-hidden="true">
+    <a href="../blog.html" class="nav-link active">Blog</a>
+    <a href="../../index.html#projects" class="nav-link">Projects</a>
+    <a href="../../index.html#contact" class="nav-link">Contact</a>
+    <a href="../cli.html" class="nav-link" style="font-family:var(--f-mono);font-size:12px">CLI</a>
+    <button class="nav-search-btn" data-search-trigger>Search <span class="nav-search-kbd">⌘K</span></button>
+  </div>
+</nav>
+
+<!-- POST CONTENT -->
+<main class="post-main">
+  <div class="post-wrap">
+
+    <!-- BACK LINK -->
+    <a href="../blog.html" class="post-back">
+      <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+      Back to Blog
+    </a>
+
+    <!-- POST HEADER -->
+    <header class="post-header">
+      <span class="post-cat">Data Science</span>
+      <h1 class="post-title">Naive, but not foolish: the Naive Bayes algorithm, explained with a security guard and a spam filter</h1>
+      <div class="post-meta">
+        <span>Nov 2, 2026</span>
+        <span class="post-meta-dot">·</span>
+        <span>13 min read</span>
+        <span class="post-meta-dot">·</span>
+        <span>Saurabh</span>
+      </div>
+    </header>
+
+    <!-- POST BODY -->
+    <article class="post-body">
+      <h2>How a “simple” assumption that is almost always wrong still builds a useful classifier, and where it quietly lets you down</h2>
+      <figure class="post-img-wrap"><img alt="" class="post-img" loading="lazy" src="https://cdn-images-1.medium.com/max/1024/1*R3clFVRdg7_2590kof-J7A.png"/></figure>
+      <p>Every evening at six, Mr. Rao sits at the gate of a housing society and decides who gets let in.</p>
+      <p>He has no computer. He has never heard of machine learning. But he is very good at his job, and if you watch him closely, he follows a system.</p>
+      <p>A man arrives with a cardboard box. <em>Probably a delivery.</em> He’s wearing a uniform with a logo. <em>Even more likely a delivery.</em> It’s around eleven in the morning, when most deliveries happen. <em>Almost certainly a delivery.</em> He waves the man through and says “Which flat?” without looking up.</p>
+      <p>Notice what Mr. Rao did. He never asked, “How often does a man with a box, in a uniform, at eleven in the morning, turn out to be a delivery?” Nobody has seen enough of those exact combinations to know. Instead, he took each clue on its own, asked how typical it was for deliveries, and stacked his hunches.</p>
+      <p>That habit, taking each clue separately and combining the evidence, is the entire idea behind an algorithm called <strong>Naive Bayes</strong>. And as you’ll see, the way Mr. Rao slightly fools himself is exactly where the algorithm’s weakness comes from too.</p>
+      <p><em>Mr. Rao is an invented example I made up to explain the idea. The code and numbers later in this article are real.</em></p>
+      <p>I’m learning data science one step at a time, and Naive Bayes was one of those topics where the maths looked scary but the idea turned out to be friendly. So for this article I ran the experiments myself, built a tiny spam filter by hand to check it against the library, and tested the algorithm on real datasets to see where it shines and where it struggles.</p>
+      <h2>What does one word tell us?</h2>
+      <p>Suppose four of every hundred messages are spam. The word “prize” appears in half the spam messages and in only one of the other ninety-six. What would you guess about a message containing that word?</p>
+      <figure class="post-img-wrap"><img alt="Inbox: 4 spam + 96 ordinary; Contains “prize”: 2 spam + 1 ordinary; Among the matches: 2 in 3 are spam" class="post-img" src="../../assets/naive-bayes-spam.svg"/><figcaption class="post-img-caption">The filter starts with the base rate. Observing a word changes which messages belong in the denominator.</figcaption></figure>
+      <h2>What this article covers</h2>
+      <ol><li>Bayes’ theorem, using a test result that fools most people.</li><li>What the “naive” part really means.</li><li>A spam filter worked out by hand, with code to check it.</li><li>The zero-probability problem and Laplace smoothing.</li><li>The three flavours of Naive Bayes.</li><li>How it compares with logistic regression and KNN on real data.</li><li>Why it is often too confident, and what to do about it.</li><li>When to use it, and when to leave it.</li></ol>
+      <h2>Start with a test that fools almost everyone</h2>
+      <p>Before the algorithm, we need the theorem behind it. Here’s a puzzle.</p>
+      <p>A disease affects 1 in 100 people. A test for it catches 90% of people who have it. But it also wrongly flags 9% of healthy people as positive. You take the test and it comes back positive. What is the chance that you actually have the disease?</p>
+      <p>Most people say something like 90%. The real answer is about 9%.</p>
+      <p>The easiest way to see why is to imagine 1,000 people:</p>
+      <ul><li>10 of them are sick, and the test catches 9 of those.</li><li>990 are healthy, and the test wrongly flags about 89 of them.</li></ul>
+      <figure class="post-img-wrap"><img alt="Out of 98 positive tests, only 9 belong to people who are really sick." class="post-img" loading="lazy" src="https://cdn-images-1.medium.com/max/1024/1*WzuOYCFOe9YwfXFouqgOTg.png"/><figcaption class="post-img-caption"><em>Out of 98 positive tests, only 9 belong to people who are really sick.</em></figcaption></figure>
+      <p>That’s 98 positive tests in total, and only 9 of them are real. So 9 out of 98, or roughly 9%. The test result matters, but so does how rare the disease was to begin with. The huge healthy group produces a lot of false positives, and they swamp the few true ones.</p>
+      <p>That is Bayes’ theorem in action. It tells you how to update your belief once you’ve seen some evidence, and it never forgets to start from how common something was in the first place.</p>
+      <h2>Bayes’ theorem in four pieces</h2>
+      <p>Written as a formula, it looks like this:</p>
+      <pre><code>P(class | words) = P(class) x P(words | class) / P(words)</code></pre>
+      <figure class="post-img-wrap"><img alt="The four pieces, and the one shortcut that makes it “naive”." class="post-img" loading="lazy" src="https://cdn-images-1.medium.com/max/1024/1*_Bl4lADjPWmsgcK7pdXaVA.png"/><figcaption class="post-img-caption"><em>The four pieces, and the one shortcut that makes it “naive”.</em></figcaption></figure>
+      <p>Each piece has a plain meaning:</p>
+      <ul><li><strong>Prior, P(class).</strong> How common is this class before we look at anything? In the puzzle, 1% for the disease. For email, maybe 30% for spam.</li><li><strong>Likelihood, P(words | class).</strong> If a message really were spam, how likely is it to contain these words?</li><li><strong>Evidence, P(words).</strong> How common are these words overall? This is the same number for every class, so when we only want to <em>compare</em> classes, we can ignore it.</li><li><strong>Posterior, P(class | words).</strong> What we actually want: given these words, how likely is each class?</li></ul>
+      <p>A classifier calculates the posterior for every class and picks the biggest one.</p>
+      <h2>So where does “naive” come from?</h2>
+      <p>Here’s the catch. To use the likelihood, we need P(words | class) for the whole message at once. For a message with three words, that means knowing how often <em>this exact combination</em> of three words shows up in spam. With a vocabulary of thousands of words, almost no combination has ever been seen before. We would need far more data than exists.</p>
+      <p>Naive Bayes takes a shortcut. It <strong>assumes each word is independent of the others, once we know the class</strong>. Then the hard joint probability breaks into easy single-word probabilities that you multiply:</p>
+      <pre><code>P(w1, w2, w3 | class)  ~  P(w1 | class) x P(w2 | class) x P(w3 | class)</code></pre>
+      <p>This is exactly what Mr. Rao did. He treated the box, the uniform and the time of day as separate clues and combined them.</p>
+      <p>It’s called <em>naive</em> because that assumption is almost never true. Words in a real message are linked: “free” and “prize” often appear together. A uniform and a box are linked too, since delivery people usually wear one and carry the other. Counting both as separate evidence counts the same fact twice. Hold onto that thought, because it explains the weakness we’ll see later.</p>
+      <p>What you gain is huge. For a vocabulary of V words, you only need to estimate about V numbers per class, not an astronomical number of word combinations. That’s why Naive Bayes trains fast and works with small amounts of data.</p>
+      <h2>A spam filter, worked out by hand</h2>
+      <p>Let’s build a tiny one. I made up eight short messages. The first four are spam and the last four are legitimate (“ham”):</p>
+      <figure class="post-img-wrap"><img alt="" class="post-img" loading="lazy" src="https://cdn-images-1.medium.com/max/823/1*DZ78KJ49TraE93Y9ahLE6g.png"/></figure>
+      <p>The new message to classify is: <strong>“free cash today”</strong>.</p>
+      <p><strong>Step 1: the priors.</strong> Four of the eight messages are spam, so P(spam) = 0.5 and P(ham) = 0.5.</p>
+      <p><strong>Step 2: the word probabilities.</strong> Count how often each word appears in each class. The spam messages contain 15 words in total, and the ham messages contain 14. The whole vocabulary has 16 different words.</p>
+      <p>For now, I’ll use <strong>Laplace smoothing</strong> (adding 1 to every count), and I’ll explain why in a moment. The probability of a word given a class is:</p>
+      <pre><code>P(word | class) = (times the word appears in the class + 1) / (total words in the class + 16)</code></pre>
+      <p>For the three words in our message:</p>
+      <figure class="post-img-wrap"><img alt="" class="post-img" loading="lazy" src="https://cdn-images-1.medium.com/max/826/1*2oXV7zbKDTilt1HTKxq_aw.png"/></figure>
+      <p><strong>Step 3: multiply and compare.</strong> Start at the prior (50% spam), then update with each word. Here is the result as each word arrives:</p>
+      <figure class="post-img-wrap"><img alt="“free” and “cash” push towards spam. “today” pulls back." class="post-img" loading="lazy" src="https://cdn-images-1.medium.com/max/1024/1*DRNQs6G_ugHsjWBDdEU3_w.png"/><figcaption class="post-img-caption"><em>“free” and “cash” push towards spam. “today” pulls back.</em></figcaption></figure>
+      <p>And here it is as an animation:</p>
+      <figure class="post-img-wrap"><img alt="Each word shifts the belief. The prior is where the story starts." class="post-img" loading="lazy" src="https://cdn-images-1.medium.com/max/700/1*sWe6s6xivENxuBj269g3eQ.gif"/><figcaption class="post-img-caption"><em>Each word shifts the belief. The prior is where the story starts.</em></figcaption></figure>
+      <p>After the whole message, the model says there’s a <strong>78.4% chance it’s spam</strong>. Two spammy words and one ham-ish word land on “probably spam, but not certain”. That feels sensible.</p>
+      <h2>Checking my hand calculation against scikit-learn</h2>
+      <p>I don’t fully trust a calculation until a library agrees with it:</p>
+      <pre><code>import numpy as np
+from sklearn.feature_extraction.text import CountVectorizer
+from sklearn.naive_bayes import MultinomialNB
+
+spam = ["win free prize now", "free cash win",
+        "claim your free prize", "urgent claim cash now"]
+ham = ["meeting at noon", "lunch at noon today",
+       "project meeting today", "see you at lunch"]
+docs = spam + ham
+labels = np.array([1] * 4 + [0] * 4)        # 1 = spam, 0 = ham
+vectorizer = CountVectorizer()
+X = vectorizer.fit_transform(docs)
+model = MultinomialNB(alpha=1.0)            # alpha=1 is Laplace smoothing
+model.fit(X, labels)
+new = vectorizer.transform(["free cash today"])
+print(model.predict_proba(new))             # [[P(ham), P(spam)]]</code></pre>
+      <p>The output shows a spam probability of 0.784, matching my hand-worked 78.4%.</p>
+      <h2>The zero-probability problem</h2>
+      <p>Why did I add 1 to every count? Try it without.</p>
+      <p>In my tiny corpus, the word “free” never appears in a ham message, so P(free | ham) would be exactly 0. And “today” never appears in a spam message, so P(today | spam) would be 0 too.</p>
+      <p>Because Naive Bayes <em>multiplies</em>, a single zero wipes out everything else. For the message “free cash today”, the ham score would be zero because of “free”, and the spam score would be zero because of “today”. Both classes collapse to zero, and the model can’t decide anything. One unseen word can veto an otherwise obvious verdict.</p>
+      <p><strong>Laplace smoothing</strong> fixes this by pretending you’ve seen every word at least once in every class. That’s what alpha=1.0 does. Smaller values like 0.1 trust the data more. Larger ones flatten the probabilities. It's a hyperparameter you can tune with cross-validation.</p>
+      <p>One more practical detail. Multiplying many small probabilities makes numbers so tiny that a computer rounds them to zero. Real implementations avoid this by adding <em>logarithms</em> of the probabilities instead. You don’t need to do anything, since scikit-learn already does, but it’s why you’ll see “log probabilities” in the documentation.</p>
+      <h2>The three flavours</h2>
+      <p>The same idea comes in versions designed for different kinds of features:</p>
+      <figure class="post-img-wrap"><img alt="Pick the flavour that matches how your features look." class="post-img" loading="lazy" src="https://cdn-images-1.medium.com/max/1024/1*yzBo4hheSgX_UAfqyVhMNQ.png"/><figcaption class="post-img-caption"><em>Pick the flavour that matches how your features look.</em></figcaption></figure>
+      <ul><li><strong>Gaussian Naive Bayes</strong> is for continuous numbers like measurements. It assumes each feature follows a bell curve inside each class and estimates the mean and spread for each.</li><li><strong>Multinomial Naive Bayes</strong> is for counts, like word counts or TF-IDF scores. It’s the standard choice for text.</li><li><strong>Bernoulli Naive Bayes</strong> is for yes/no features: was this word present or not? It also counts the <em>absence</em> of a word as evidence, which Multinomial doesn’t.</li></ul>
+      <p>If you’ve read about Bag of Words and TF-IDF, those are exactly the kinds of features Multinomial Naive Bayes likes.</p>
+      <h2>How good is it on real data?</h2>
+      <p>A tiny spam example proves the idea. It doesn’t tell you how the algorithm does on real data, so I compared Gaussian Naive Bayes with logistic regression and KNN on three datasets bundled with scikit-learn, using 5-fold cross-validation:</p>
+      <pre><code>from sklearn.datasets import load_wine, load_breast_cancer, load_digits
+from sklearn.naive_bayes import GaussianNB
+from sklearn.linear_model import LogisticRegression
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.model_selection import StratifiedKFold, cross_val_score
+
+cv = StratifiedKFold(5, shuffle=True, random_state=42)
+models = {
+    "Naive Bayes": GaussianNB(),
+    "Logistic regression": make_pipeline(StandardScaler(), LogisticRegression(max_iter=2000)),
+    "KNN": make_pipeline(StandardScaler(), KNeighborsClassifier(5)),
+}
+for name, loader in [("Wine", load_wine), ("Breast cancer", load_breast_cancer), ("Digits", load_digits)]:
+    X, y = loader(return_X_y=True)
+    for model_name, model in models.items():
+        print(name, model_name, cross_val_score(model, X, y, cv=cv).mean())</code></pre>
+      <figure class="post-img-wrap"><img alt="Same folds for every model." class="post-img" loading="lazy" src="https://cdn-images-1.medium.com/max/1024/1*U2EeGGIHyPGmp2FS6USQHg.png"/><figcaption class="post-img-caption"><em>Same folds for every model.</em></figcaption></figure>
+      <p>On the wine dataset, Naive Bayes scored 97.2%, matching KNN (97.2%) and landing about one point behind logistic regression (98.3%). On breast cancer it scored 93.9%, behind logistic regression (97.4%) and KNN (96.3%). On the digits dataset the gap was large: 84.5%, against 97.1% for logistic regression and 97.9% for KNN.</p>
+      <p>So Naive Bayes isn’t always a bad choice, but the “naive” shortcut clearly costs more on some data than others. The digits images are the extreme case. Neighbouring pixels are strongly linked to each other, and the model treats them as independent. I also only tried Gaussian Naive Bayes there. A different flavour might do better, and I didn’t test one.</p>
+      <p>Where it did win was speed. On the digits training split, fitting Naive Bayes took about 0.003 seconds, and logistic regression took about 0.026 seconds on my machine. That’s roughly ten times faster, though the exact times will differ on yours. Naive Bayes only has to count things, while logistic regression has to optimise.</p>
+      <h2>Why the independence assumption hurts</h2>
+      <p>Why did the breast cancer result drop? Look at the features. The dataset has 30 measurements of cell nuclei, and many describe the same thing in different ways. “Mean radius” and “mean perimeter” have a correlation of 0.998, which means they’re nearly the same information. Of the 435 pairs of features, about 16% have a correlation above 0.7.</p>
+      <p>This is Mr. Rao’s problem again. If the radius says “malignant” and the perimeter says “malignant”, Naive Bayes treats these as two separate pieces of evidence and multiplies them. In reality it’s one piece of evidence counted twice.</p>
+      <h2>The overconfidence problem</h2>
+      <p>Here’s the most interesting thing I found, and it isn’t about accuracy. It’s about confidence.</p>
+      <p>I trained Naive Bayes and logistic regression on the breast cancer data and kept 143 patients aside for testing. Then I looked at the probabilities each model reported:</p>
+      <pre><code>from sklearn.metrics import log_loss
+
+nb_probs = GaussianNB().fit(X_train, y_train).predict_proba(X_test)
+lr = make_pipeline(StandardScaler(), LogisticRegression(max_iter=2000)).fit(X_train, y_train)
+lr_probs = lr.predict_proba(X_test)
+print(log_loss(y_test, nb_probs), log_loss(y_test, lr_probs))
+print((nb_probs.max(axis=1) &gt; 0.99).mean(), (lr_probs.max(axis=1) &gt; 0.99).mean())</code></pre>
+      <figure class="post-img-wrap"><img alt="Log loss punishes confident mistakes, so lower is better." class="post-img" loading="lazy" src="https://cdn-images-1.medium.com/max/1024/1*doTWZqMRBMML07IqpCcVlQ.png"/><figcaption class="post-img-caption"><em>Log loss punishes confident mistakes, so lower is better.</em></figcaption></figure>
+      <p>Naive Bayes had an accuracy of 93.7% against 98.6% for logistic regression. But look at the confidence. Naive Bayes was more than 99% sure on 94.4% of the test patients, compared with 69.2% for logistic regression. Its log loss was 0.37, against 0.07 for logistic regression.</p>
+      <p>And here’s the part that stayed with me: <strong>five of the nine mistakes Naive Bayes made were made with over 98% confidence.</strong></p>
+      <p>This follows directly from double counting. When correlated features all point the same way, the model multiplies them together and the probability shoots towards 0 or 1, even though the real evidence is weaker than that.</p>
+      <p>What does this mean in practice?</p>
+      <ul><li>Trust Naive Bayes’s <strong>ranking</strong> (which class scores higher) more than its <strong>percentages</strong>.</li><li>If you need trustworthy probabilities, for example to set a threshold, you can recalibrate them. scikit-learn has CalibratedClassifierCV for this. I didn't test it here, so treat that as a pointer for you to try.</li><li>Don’t read “99.9% spam” as a literal promise.</li></ul>
+      <h2>Why does it work at all?</h2>
+      <p>If the assumption is almost always wrong, why do people still use Naive Bayes? I think the answer is in the difference between two jobs:</p>
+      <ol><li>Estimating the probability correctly.</li><li>Choosing the right class.</li></ol>
+      <p>The overconfidence results show that Naive Bayes is mediocre at the first job. But for the second, it only needs the correct class to come out on top. One common explanation is that the errors from double counting often push the scores of both classes in the same direction, so the winner stays the same. In text especially, where there are thousands of features and each one carries a little evidence, that is often good enough. Researchers have studied this question formally, and the Zhang paper in the Resources section is a good place to start if you want the theory.</p>
+      <h2>When to use it, and when to leave it</h2>
+      <p><strong>Reach for Naive Bayes when:</strong></p>
+      <ul><li>You’re working with text, such as spam, topics or sentiment, and want a quick baseline.</li><li>You have little training data.</li><li>You need something very fast to train and to predict.</li><li>You want a simple, explainable model: you can literally list the words that pushed the score.</li></ul>
+      <p><strong>Be careful when:</strong></p>
+      <ul><li>Your features are strongly correlated, like pixels or repeated measurements.</li><li>You need well-calibrated probabilities.</li><li>You’ve got plenty of data and accuracy matters more than simplicity. Logistic regression or tree-based models often win.</li></ul>
+      <p>And one habit from my earlier articles applies here too: compare it against a baseline and look at more than one metric. If you want a refresher on why accuracy alone can mislead, the same lesson about precision and recall applies to a spam filter.</p>
+      <h2>Back to Mr. Rao</h2>
+      <p>One evening, a man arrived at the gate with a cardboard box, wearing a uniform with a logo, at around eleven in the morning. Mr. Rao waved him through.</p>
+      <p>He was a very polite man, and he was not a delivery person. He had borrowed the uniform and the box and was visiting a friend.</p>
+      <p>That’s Naive Bayes in a nutshell. It combines many small clues quickly, and most of the time it’s right. But when the clues are secretly connected, it counts the same fact twice and gets a little too sure of itself. Knowing that doesn’t make the algorithm useless. It tells you when to trust the verdict, and when to ask one more question.</p>
+      <p><em>Thanks to my trainer, my mentor and Innomatics for the push to keep learning and exploring. If you’re also learning data science in public, follow along for more beginner-friendly breakdowns.</em></p>
+      <h2>Resources</h2>
+      <ul><li>scikit-learn documentation, Naive Bayes: <a href="https://scikit-learn.org/stable/modules/naive_bayes.html">https://scikit-learn.org/stable/modules/naive_bayes.html</a></li><li>scikit-learn documentation, probability calibration: <a href="https://scikit-learn.org/stable/modules/calibration.html">https://scikit-learn.org/stable/modules/calibration.html</a></li><li>scikit-learn documentation, bundled datasets: <a href="https://scikit-learn.org/stable/datasets/toy_dataset.html">https://scikit-learn.org/stable/datasets/toy_dataset.html</a></li><li>H. Zhang, “The optimality of naive Bayes”, FLAIRS conference, 2004</li><li>A. McCallum and K. Nigam, “A comparison of event models for naive Bayes text classification”, AAAI-98 workshop on learning for text categorization</li></ul>
+      <p><a href="https://medium.com/data-and-beyond/naive-but-not-foolish-the-naive-bayes-algorithm-explained-with-a-security-guard-and-a-spam-721c48e0c382">Read the original article on Medium</a></p>
+    </article>
+
+    <!-- READ NEXT -->
+    <section class="read-next">
+      <p class="read-next-label">Read next</p>
+      <div class="read-next-grid">
+        <a href="cross-validation-and-tuning.html" class="read-next-card next"><span class="read-next-card-dir">Next article</span><span class="read-next-card-title">Who gets to see the exam?</span></a>
+      </div>
+    </section>
+
+    <!-- POST FOOTER -->
+    <div class="post-footer">
+      <a href="../blog.html" class="post-back">
+        <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+        Back to Blog
+      </a>
+    </div>
+
+  </div>
+</main>
+
+<!-- BOTTOM DOCK -->
+<nav class="dock" id="bottom-dock">
+  <button class="dock-btn" onclick="window.location.href='../../index.html'" title="Home">
+    <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+  </button>
+  <button class="dock-btn on" onclick="window.location.href='../blog.html'" title="Blog">
+    <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+  </button>
+  <button class="dock-btn" onclick="window.location.href='../../index.html#projects'" title="Projects">
+    <svg viewBox="0 0 24 24"><path d="M3 3h8v8H3zm10 0h8v8h-8zM3 13h8v8H3zm10 0h8v8h-8z"/></svg>
+  </button>
+  <div class="dock-sep"></div>
+  <button class="dock-btn" onclick="window.location.href='../cli.html'" title="CLI Mode">
+    <svg viewBox="0 0 24 24"><path d="m8 5-1.5 1.5L11 11l-4.5 4.5L8 17l6-6zm5 10h6v2h-6z"/></svg>
+  </button>
+  <button class="dock-btn" onclick="toggleTheme()" title="Toggle theme"><span class="theme-icon"></span></button>
+</nav>
+
+<!-- SEARCH SHORTCUT -->
+<button class="search-float-btn" data-search-trigger title="Search (⌘K)">
+  <svg viewBox="0 0 24 24"><path d="M21 21l-4.35-4.35M16.65 16.65A7.5 7.5 0 1 0 2 9.5a7.5 7.5 0 0 0 14.65 7.15z" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+  Search <span class="search-inp-kbd">⌘K</span>
+</button>
+
+<!-- SEARCH MODAL -->
+<div class="search-overlay" id="search-overlay">
+  <div class="search-box">
+    <div class="search-input-row">
+      <svg viewBox="0 0 24 24"><path d="M21 21l-4.35-4.35M16.65 16.65A7.5 7.5 0 1 0 2 9.5a7.5 7.5 0 0 0 14.65 7.15z" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+      <input id="search-inp" class="search-inp" type="text" placeholder="Type a command or search..." autocomplete="off" spellcheck="false" />
+      <button class="search-close-btn" type="button" aria-label="Close search">×</button>
+      <span class="search-inp-kbd">ESC</span>
+    </div>
+    <div class="search-results" id="search-results"></div>
+    <div class="search-footer">
+      <span class="search-footer-kbd">↑↓</span> navigate &nbsp;
+      <span class="search-footer-kbd">↵</span> select &nbsp;
+      <span class="search-footer-kbd">ESC</span> close
+    </div>
+  </div>
+</div>
+
+<!-- SCRIPTS -->
+<script src="../../js/main.js"></script>
+</body>
+</html>

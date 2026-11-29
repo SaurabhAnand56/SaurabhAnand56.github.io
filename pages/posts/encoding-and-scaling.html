@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Data Preprocessing: Encoding and Scaling Explained for Beginners — Saurabh</title>
+  <meta name="description" content="Fit the scaling parameters on the training rows. Reuse those parameters for validation and prediction." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../css/style.css" />
+  <link rel="stylesheet" href="../../css/post.css" />
+  <script>(function(){const t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t);})();</script>
+  <link rel="canonical" href="https://saurabhanand56.medium.com/data-preprocessing-encoding-and-scaling-explained-for-beginners-701b1b674211" />
+</head>
+<body>
+
+<!-- TOP NAV -->
+<nav class="top-nav" id="top-nav">
+  <div class="wrap nav-row">
+    <a href="../../index.html" class="nav-logo" title="Home" aria-label="Home">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+    </a>
+    <button class="nav-btn nav-theme-mobile" onclick="toggleTheme()" title="Toggle theme"><span class="theme-icon"></span></button>
+    <button class="nav-toggle" id="nav-toggle" aria-label="Open menu" aria-expanded="false"><span></span></button>
+    <div class="nav-right">
+      <a href="../blog.html" class="nav-link active">Blog</a>
+      <a href="../../index.html#projects" class="nav-link">Projects</a>
+      <a href="../../index.html#contact" class="nav-link">Contact</a>
+      <a href="../cli.html" class="nav-link" style="font-family:var(--f-mono);font-size:12px">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="m8 5-1.5 1.5L11 11l-4.5 4.5L8 17l6-6z"/><path d="M13 15h6v2h-6z"/></svg>CLI
+      </a>
+      <button class="nav-search-btn" data-search-trigger title="Search (⌘K)">
+        <svg viewBox="0 0 24 24"><path d="M21 21l-4.35-4.35M16.65 16.65A7.5 7.5 0 1 0 2 9.5a7.5 7.5 0 0 0 14.65 7.15z" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+        Search <span class="nav-search-kbd">⌘K</span>
+      </button>
+      <button class="nav-btn" onclick="toggleTheme()" title="Toggle theme"><span class="theme-icon"></span></button>
+    </div>
+  </div>
+  <div class="mobile-nav-panel" id="mobile-nav-panel" aria-hidden="true">
+    <a href="../blog.html" class="nav-link active">Blog</a>
+    <a href="../../index.html#projects" class="nav-link">Projects</a>
+    <a href="../../index.html#contact" class="nav-link">Contact</a>
+    <a href="../cli.html" class="nav-link" style="font-family:var(--f-mono);font-size:12px">CLI</a>
+    <button class="nav-search-btn" data-search-trigger>Search <span class="nav-search-kbd">⌘K</span></button>
+  </div>
+</nav>
+
+<!-- POST CONTENT -->
+<main class="post-main">
+  <div class="post-wrap">
+
+    <!-- BACK LINK -->
+    <a href="../blog.html" class="post-back">
+      <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+      Back to Blog
+    </a>
+
+    <!-- POST HEADER -->
+    <header class="post-header">
+      <span class="post-cat">Data Science</span>
+      <h1 class="post-title">Data Preprocessing: Encoding and Scaling Explained for Beginners</h1>
+      <div class="post-meta">
+        <span>Oct 10, 2026</span>
+        <span class="post-meta-dot">·</span>
+        <span>10 min read</span>
+        <span class="post-meta-dot">·</span>
+        <span>Saurabh</span>
+      </div>
+    </header>
+
+    <!-- POST BODY -->
+    <article class="post-body">
+      <h3><em>How to turn text categories and mismatched number ranges into model-ready data with scikit-learn, and the one mistake that quietly inflates your results.</em></h3>
+      <figure class="post-img-wrap"><img alt="Cover image" class="post-img" loading="lazy" src="https://cdn-images-1.medium.com/max/1024/1*XbtYHZ6mVMdzkHwtPUrCSA.png"/><figcaption class="post-img-caption"><em>Cover image</em></figcaption></figure>
+      <p>A machine learning model only understands numbers. Hand it a column that says Hyderabad, Mumbai and Delhi, and most models will simply refuse.</p>
+      <p>But converting text to numbers is only half the job. Suppose your table has age (values like 25 to 60) next to income (values like 300 to 2,500). Both are numbers, yet to a model that measures distances, income looks vastly more important than age, simply because its numbers are bigger.</p>
+      <p>Those two problems are what <strong>encoding</strong> and <strong>scaling</strong> solve. Encoding turns categories into numbers. Scaling puts numeric features on comparable ranges. This post walks through both with scikit-learn on one small, <strong>hypothetical</strong> customer table, and ends with a mistake that is easy to make and hard to notice: <strong>data leakage</strong>.</p>
+      <figure class="post-img-wrap"><img alt="The preprocessing map." class="post-img" loading="lazy" src="https://cdn-images-1.medium.com/max/1024/1*8lYM1Whv4V38IFa0RMAcqw.png"/><figcaption class="post-img-caption"><em>The preprocessing map.</em></figcaption></figure>
+      <h2>When does a distance change units?</h2>
+      <p>Compare two cars whose ages differ by one year and whose odometers differ by a thousand kilometres. Express those odometers in metres and the cars stay exactly where they are. A distance-based model sees something quite different.</p>
+      <figure class="post-img-wrap"><img alt="Age difference: 1 year; Mileage difference: 1,000 km = 1,000,000 m; Standardised feature: (value - training mean) / training SD" class="post-img" src="../../assets/encoding-and-scaling.svg"/><figcaption class="post-img-caption">Fit the scaling parameters on the training rows. Reuse those parameters for validation and prediction.</figcaption></figure>
+      <h2>Meet the dataset</h2>
+      <p>Here are 10 hypothetical customers. The data is made up to illustrate the steps.</p>
+      <pre><code>import pandas as pd
+
+customers = pd.DataFrame({
+    'age':       [25, 32, 47, 51, 38, 29, 60, 43, 35, 55],
+    'income':    [300, 450, 700, 900, 600, 350, 2500, 800, 520, 1100],
+    'city':      ['Hyderabad', 'Mumbai', 'Delhi', 'Mumbai', 'Hyderabad',
+                  'Delhi', 'Mumbai', 'Delhi', 'Hyderabad', 'Mumbai'],
+    'education': ['High School', 'Bachelor', 'Master', 'Bachelor', 'Master',
+                  'High School', 'PhD', 'Bachelor', 'Bachelor', 'Master'],
+    'purchased': [0, 0, 1, 1, 0, 0, 1, 1, 0, 1],
+})</code></pre>
+      <p>income is in thousands per year, and purchased is the target we would want a model to predict. The other four columns are features. Two are numeric (age, income) and two are categorical (city, education). Notice that one customer earns 2,500 while everyone else earns 1,100 or less. That outlier will matter later.</p>
+      <h2>Part 1: Encoding categorical data</h2>
+      <p>The first question to ask about a categorical column is whether its categories have a natural order.</p>
+      <ul><li><strong>Nominal</strong> categories have no order. Hyderabad is not greater than Delhi.</li><li><strong>Ordinal</strong> categories do have an order. High School, Bachelor, Master and PhD form a clear ladder.</li></ul>
+      <p>That difference decides which encoder to use.</p>
+      <h2>Ordinal data: OrdinalEncoder with an explicit order</h2>
+      <p>For education, we want the numbers to follow the ladder:</p>
+      <pre><code>from sklearn.preprocessing import OrdinalEncoder
+
+edu_order = [['High School', 'Bachelor', 'Master', 'PhD']]
+enc = OrdinalEncoder(categories=edu_order)
+print(enc.fit_transform(customers[['education']]).ravel())</code></pre>
+      <pre><code>[0. 1. 2. 1. 2. 0. 3. 1. 1. 2.]</code></pre>
+      <p>High School becomes 0, Bachelor 1, Master 2 and PhD 3. The categories= argument is the important part. If you leave it out, scikit-learn sorts the labels alphabetically, which would put Bachelor first and PhD in the middle. That order means nothing.</p>
+      <h2>Nominal data: one-hot encoding</h2>
+      <p>For city, a single column of 0, 1, 2 would be a mistake. It would tell the model that Mumbai (2) is somehow twice Hyderabad (1), which isn't true. <strong>One-hot encoding</strong> instead creates one 0/1 column per category:</p>
+      <pre><code>from sklearn.preprocessing import OneHotEncoder
+
+ohe = OneHotEncoder(sparse_output=False)
+city_encoded = ohe.fit_transform(customers[['city']])
+print(ohe.get_feature_names_out())
+print(city_encoded.astype(int)[:3])</code></pre>
+      <pre><code>['city_Delhi' 'city_Hyderabad' 'city_Mumbai']
+[[0 1 0]
+ [0 0 1]
+ [1 0 0]]</code></pre>
+      <p>The first customer is from Hyderabad, so only the middle column is 1. Each row has exactly one 1. If you prefer pandas, pd.get_dummies(customers['city']) produces the same columns.</p>
+      <p>Two practical notes. First, with linear models you can add drop='first' to remove one column, since the last one is always implied by the other two. Second, one-hot encoding can create very many columns when a feature has hundreds of categories, so it works best when the number of categories is small.</p>
+      <h2>What if a new category appears later?</h2>
+      <p>A new customer from Chennai arrives after the encoder was fitted. By default, scikit-learn raises an error. You can choose to ignore unknown categories instead:</p>
+      <pre><code>ohe2 = OneHotEncoder(handle_unknown='ignore', sparse_output=False).fit(customers[['city']])
+print(ohe2.transform(pd.DataFrame({'city': ['Chennai']})))</code></pre>
+      <pre><code>[[0. 0. 0.]]</code></pre>
+      <p>The unknown city becomes all zeros. That’s a graceful fallback, though it also means the model learns nothing about Chennai.</p>
+      <h2>A note on LabelEncoder</h2>
+      <p>LabelEncoder looks tempting but is designed for the <strong>target</strong> (the y column), not for features. For example, it turns ['No', 'Yes', 'No'] into [0 1 0]. For features, use OrdinalEncoder or OneHotEncoder.</p>
+      <figure class="post-img-wrap"><img alt="Choosing an encoder." class="post-img" loading="lazy" src="https://cdn-images-1.medium.com/max/1024/1*G9UG1oBJtb2yFLI-oIsMeg.png"/><figcaption class="post-img-caption"><em>Choosing an encoder.</em></figcaption></figure>
+      <h2>Part 2: Scaling numeric data</h2>
+      <p>Now the numeric columns. Take two customers: the first is 25 years old earning 300, the second is 32 years old earning 450. Their gaps are 7 years and 150 income units.</p>
+      <p>The straight-line (Euclidean) distance between them is about <strong>150.16</strong>, and income contributes roughly <strong>99.8%</strong> of the squared distance. Age is effectively invisible.</p>
+      <p>This matters for any algorithm that depends on distances or on gradient-based optimization, such as k-nearest neighbours, k-means, SVMs, and linear or logistic regression trained with gradient descent. Tree-based models (decision trees, random forests) split on one feature at a time, so they are generally unaffected by scale.</p>
+      <p>There are three common scalers.</p>
+      <h2>StandardScaler</h2>
+      <p>It subtracts the mean and divides by the standard deviation, so the result has mean 0 and standard deviation 1:</p>
+      <p>z = (x - mean) / std</p>
+      <pre><code>from sklearn.preprocessing import StandardScaler
+
+scaler = StandardScaler()
+print(scaler.fit_transform(customers[['income']]).ravel().round(3))</code></pre>
+      <pre><code>[-0.859 -0.613 -0.201  0.128 -0.366 -0.777  2.763 -0.036 -0.497  0.458]</code></pre>
+      <p>You can check one value by hand. The income mean is 822.0 and the standard deviation is 607.34, so the customer earning 2,500 gets (2500–822) / 607.34 = <strong>2.763</strong>. One detail: StandardScaler uses the <em>population</em> standard deviation (dividing by n), which is 607.34 here. The sample version (dividing by n - 1), which pandas uses by default, would be 640.19.</p>
+      <h2>MinMaxScaler</h2>
+      <p>It rescales each feature to a fixed range, usually 0 to 1:</p>
+      <p>x_scaled = (x - min) / (max - min)</p>
+      <pre><code>from sklearn.preprocessing import MinMaxScaler
+
+print(MinMaxScaler().fit_transform(customers[['income']]).ravel().round(3))</code></pre>
+      <pre><code>[0.    0.068 0.182 0.273 0.136 0.023 1.    0.227 0.1   0.364]</code></pre>
+      <h2>RobustScaler</h2>
+      <p>It subtracts the median and divides by the interquartile range (IQR), so it relies on the middle of the data instead of the extremes:</p>
+      <p>x_scaled = (x - median) / IQR</p>
+      <pre><code>from sklearn.preprocessing import RobustScaler
+
+print(RobustScaler().fit_transform(customers[['income']]).ravel().round(3))</code></pre>
+      <pre><code>[-0.859 -0.491  0.123  0.613 -0.123 -0.736  4.54   0.368 -0.319  1.104]</code></pre>
+      <p>Here the median is 650, Q1 is 467.5 and Q3 is 875, so the IQR is 407.5. The 2,500 income becomes (2500–650) / 407.5 = <strong>4.54</strong>.</p>
+      <figure class="post-img-wrap"><img alt="Three scalers compared." class="post-img" loading="lazy" src="https://cdn-images-1.medium.com/max/1024/1*YVvy_6m4OaLXXxYx6bloDQ.png"/><figcaption class="post-img-caption"><em>Three scalers compared.</em></figcaption></figure>
+      <h2>What the outlier does</h2>
+      <p>The single 2,500 income changes how each scaler treats everyone else:</p>
+      <ul><li>With MinMaxScaler, the other nine customers all land between 0 and 0.364. They share only the bottom 36% of the range, because the outlier takes the top.</li><li>With StandardScaler, the outlier inflates the standard deviation. Without it, the standard deviation of the other nine incomes is about 249. With it, it is 607, more than double.</li><li>With RobustScaler, the median and IQR barely react, so the other nine spread out from about -0.86 to 1.10.</li></ul>
+      <p>That doesn’t make RobustScaler the right answer for every dataset. If an extreme value is a genuine, important signal, you may want a scaler that keeps it visible. The point is that the choice of scaler is a decision about how outliers should be treated.</p>
+      <figure class="post-img-wrap"><img alt="What one outlier does." class="post-img" loading="lazy" src="https://cdn-images-1.medium.com/max/1024/1*VxRHdzkYu2VSHf7HGFopBw.png"/><figcaption class="post-img-caption"><em>What one outlier does.</em></figcaption></figure>
+      <h2>Part 3: The data leakage trap</h2>
+      <p>Here is the mistake I’d most like beginners to avoid.</p>
+      <p>The tempting workflow is: scale the whole dataset, then split into training and test sets. It looks harmless, but it lets information from the test set into the training process, because the mean and standard deviation were computed using test rows too. This is <strong>data leakage</strong>, and it makes a model’s test performance look better than it will be on genuinely new data.</p>
+      <p>The correct rule is: <strong>fit on the training data only, then transform both sets with what was learned.</strong></p>
+      <pre><code>from sklearn.model_selection import train_test_split
+
+X = customers.drop(columns='purchased')
+y = customers['purchased']
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.3, random_state=42
+)</code></pre>
+      <p>With only 10 rows, this split is lumpy. The training set has 7 customers (rows 0, 7, 2, 9, 4, 3, 6) and the test set has 3 (rows 8, 1, 5). The test incomes are all low. The training mean income is <strong>985.71</strong>, the test mean is <strong>440.0</strong>, and the full-data mean is <strong>822.0</strong>. Real datasets are larger, but small samples like this make the leakage easy to see.</p>
+      <p>The correct way:</p>
+      <pre><code>scaler = StandardScaler().fit(X_train[['age', 'income']])   # learn from train only
+print(scaler.mean_.round(2), scaler.scale_.round(2))
+print(scaler.transform(X_test[['age', 'income']]).round(3))</code></pre>
+      <pre><code>[ 45.57 985.71] [ 10.79 659.93]
+[[-0.979 -0.706]
+ [-1.257 -0.812]
+ [-1.535 -0.963]]</code></pre>
+      <p>The scaler learned a mean age of 45.57 and a mean income of 985.71 from training rows only. Check the first test customer by hand: (35–45.57) / 10.79 = -0.979 for age, and (520–985.71) / 659.93 = -0.706 for income.</p>
+      <p>The leaky way fits on everything first:</p>
+      <pre><code>leaky = StandardScaler().fit(X[['age', 'income']])          # sees the test rows too
+print(leaky.transform(X_test[['age', 'income']]).round(3))</code></pre>
+      <pre><code>[[-0.588 -0.497]
+ [-0.86  -0.613]
+ [-1.131 -0.777]]</code></pre>
+      <p>The same first test customer now gets (-0.588, -0.497) instead of (-0.979, -0.706). The numbers differ because the leaky scaler used a mean that already included the test rows. On a real model, that difference quietly flatters your evaluation.</p>
+      <p>The same rule applies to encoders. Fit OrdinalEncoder and OneHotEncoder on training data and only transform the test data.</p>
+      <figure class="post-img-wrap"><img alt="Data leakage, wrong vs right." class="post-img" loading="lazy" src="https://cdn-images-1.medium.com/max/1024/1*ZHzLGsc2T36NZHhRGbUQyg.png"/><figcaption class="post-img-caption"><em>Data leakage, wrong vs right.</em></figcaption></figure>
+      <h2>Putting it together with a pipeline</h2>
+      <p>Doing this by hand for every column is tedious and easy to get wrong. scikit-learn’s ColumnTransformer and Pipeline apply the right step to the right column and handle the fit-on-train rule for you.</p>
+      <pre><code>from sklearn.compose import ColumnTransformer
+from sklearn.pipeline import Pipeline
+from sklearn.linear_model import LogisticRegression
+
+preprocess = ColumnTransformer([
+    ('num',  StandardScaler(), ['age', 'income']),
+    ('edu',  OrdinalEncoder(categories=edu_order), ['education']),
+    ('city', OneHotEncoder(handle_unknown='ignore'), ['city']),
+])
+pipe = Pipeline([
+    ('preprocess', preprocess),
+    ('model', LogisticRegression()),
+])
+pipe.fit(X_train, y_train)    # every step learns from training data only</code></pre>
+      <p>You can look at what the preprocessing step produces for the first two training customers:</p>
+      <pre><code>print(preprocess.get_feature_names_out())
+print(preprocess.transform(X_train)[:2].round(2))</code></pre>
+      <pre><code>['num__age' 'num__income' 'edu__education' 'city__city_Delhi'
+ 'city__city_Hyderabad' 'city__city_Mumbai']
+[[-1.91 -1.04  0.    0.    1.    0.  ]
+ [-0.24 -0.28  1.    1.    0.    0.  ]]</code></pre>
+      <p>The first customer (age 25, income 300, High School, Hyderabad) becomes: scaled age -1.91, scaled income -1.04, education 0, and a one-hot city of Hyderabad. When you later call pipe.predict(X_test), the test data goes through the same fitted steps, with no leakage.</p>
+      <p>I’m deliberately not reporting a model accuracy here. With 10 rows and a 3-row test set, any score would be meaningless. The point of this example is the preprocessing, not the model.</p>
+      <h2>A quick reference</h2>
+      <figure class="post-img-wrap"><img alt="A quick reference Table" class="post-img" loading="lazy" src="https://cdn-images-1.medium.com/max/826/1*R-VQneVswCATHClWYeXvnA.png"/><figcaption class="post-img-caption">A quick reference Table</figcaption></figure>
+      <h2>Common mistakes to avoid</h2>
+      <p><strong>1. Scaling before splitting.</strong> This is the leakage trap. Split first, then fit on the training set only.</p>
+      <p><strong>2. Using plain integers for nominal data.</strong> Turning cities into 0, 1, 2 invents an order that doesn’t exist.</p>
+      <p><strong>3. Letting categories sort alphabetically by accident.</strong> For ordinal data, always pass categories= so the order matches reality.</p>
+      <p><strong>4. Scaling data for models that don’t need it.</strong> Decision trees and random forests are mostly unaffected. Scaling them doesn’t help, though it usually doesn’t hurt either.</p>
+      <p><strong>5. Ignoring outliers when choosing a scaler.</strong> Check the distribution first. One extreme value can compress or distort everything else.</p>
+      <p><strong>6. Using LabelEncoder on features.</strong> It’s meant for the target. Use the other encoders for input columns.</p>
+      <p><strong>7. Forgetting about unseen categories.</strong> A model that crashes on a new city in production is a problem. Decide in advance how to handle it, for example with handle_unknown='ignore'.</p>
+      <h2>Conclusion</h2>
+      <p>Encoding and scaling look like routine chores, but each one is a decision. Which encoder fits depends on whether the categories have an order. Which scaler fits depends on how you want outliers treated. And when you fit each step matters as much as which one you choose.</p>
+      <p>The habit I’d suggest: ask of every preprocessing step, what does it learn from the data, and could any of that come from rows the model shouldn’t see yet? If you use a pipeline, scikit-learn answers that question for you.</p>
+      <p>I’m still learning, and I’d like to hear which part you’re working on right now: encoding, scaling, pipelines, something else? Tell me in the comments.</p>
+      <p><a href="https://saurabhanand56.medium.com/data-preprocessing-encoding-and-scaling-explained-for-beginners-701b1b674211">Read the original article on Medium</a></p>
+    </article>
+
+    <!-- READ NEXT -->
+    <section class="read-next">
+      <p class="read-next-label">Read next</p>
+      <div class="read-next-grid">
+        <a href="pandas-messy-table.html" class="read-next-card next"><span class="read-next-card-dir">Next article</span><span class="read-next-card-title">What happened to the missing sale?</span></a>
+      </div>
+    </section>
+
+    <!-- POST FOOTER -->
+    <div class="post-footer">
+      <a href="../blog.html" class="post-back">
+        <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+        Back to Blog
+      </a>
+    </div>
+
+  </div>
+</main>
+
+<!-- BOTTOM DOCK -->
+<nav class="dock" id="bottom-dock">
+  <button class="dock-btn" onclick="window.location.href='../../index.html'" title="Home">
+    <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+  </button>
+  <button class="dock-btn on" onclick="window.location.href='../blog.html'" title="Blog">
+    <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+  </button>
+  <button class="dock-btn" onclick="window.location.href='../../index.html#projects'" title="Projects">
+    <svg viewBox="0 0 24 24"><path d="M3 3h8v8H3zm10 0h8v8h-8zM3 13h8v8H3zm10 0h8v8h-8z"/></svg>
+  </button>
+  <div class="dock-sep"></div>
+  <button class="dock-btn" onclick="window.location.href='../cli.html'" title="CLI Mode">
+    <svg viewBox="0 0 24 24"><path d="m8 5-1.5 1.5L11 11l-4.5 4.5L8 17l6-6zm5 10h6v2h-6z"/></svg>
+  </button>
+  <button class="dock-btn" onclick="toggleTheme()" title="Toggle theme"><span class="theme-icon"></span></button>
+</nav>
+
+<!-- SEARCH SHORTCUT -->
+<button class="search-float-btn" data-search-trigger title="Search (⌘K)">
+  <svg viewBox="0 0 24 24"><path d="M21 21l-4.35-4.35M16.65 16.65A7.5 7.5 0 1 0 2 9.5a7.5 7.5 0 0 0 14.65 7.15z" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+  Search <span class="search-inp-kbd">⌘K</span>
+</button>
+
+<!-- SEARCH MODAL -->
+<div class="search-overlay" id="search-overlay">
+  <div class="search-box">
+    <div class="search-input-row">
+      <svg viewBox="0 0 24 24"><path d="M21 21l-4.35-4.35M16.65 16.65A7.5 7.5 0 1 0 2 9.5a7.5 7.5 0 0 0 14.65 7.15z" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+      <input id="search-inp" class="search-inp" type="text" placeholder="Type a command or search..." autocomplete="off" spellcheck="false" />
+      <button class="search-close-btn" type="button" aria-label="Close search">×</button>
+      <span class="search-inp-kbd">ESC</span>
+    </div>
+    <div class="search-results" id="search-results"></div>
+    <div class="search-footer">
+      <span class="search-footer-kbd">↑↓</span> navigate &nbsp;
+      <span class="search-footer-kbd">↵</span> select &nbsp;
+      <span class="search-footer-kbd">ESC</span> close
+    </div>
+  </div>
+</div>
+
+<!-- SCRIPTS -->
+<script src="../../js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Don’t grade your own homework: cross-validation and hyperparameter tuning, explained with an exam paper — Saurabh</title>
+  <meta name="description" content="Keep the test rows out of every tuning decision, including preprocessing." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../../css/style.css" />
+  <link rel="stylesheet" href="../../css/post.css" />
+  <script>(function(){const t=localStorage.getItem('theme');if(t)document.documentElement.setAttribute('data-theme',t);})();</script>
+  <link rel="canonical" href="https://medium.com/data-science-collective/dont-grade-your-own-homework-cross-validation-and-hyperparameter-tuning-explained-with-an-exam-e2957ebd9cca" />
+</head>
+<body>
+
+<!-- TOP NAV -->
+<nav class="top-nav" id="top-nav">
+  <div class="wrap nav-row">
+    <a href="../../index.html" class="nav-logo" title="Home" aria-label="Home">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+    </a>
+    <button class="nav-btn nav-theme-mobile" onclick="toggleTheme()" title="Toggle theme"><span class="theme-icon"></span></button>
+    <button class="nav-toggle" id="nav-toggle" aria-label="Open menu" aria-expanded="false"><span></span></button>
+    <div class="nav-right">
+      <a href="../blog.html" class="nav-link active">Blog</a>
+      <a href="../../index.html#projects" class="nav-link">Projects</a>
+      <a href="../../index.html#contact" class="nav-link">Contact</a>
+      <a href="../cli.html" class="nav-link" style="font-family:var(--f-mono);font-size:12px">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="m8 5-1.5 1.5L11 11l-4.5 4.5L8 17l6-6z"/><path d="M13 15h6v2h-6z"/></svg>CLI
+      </a>
+      <button class="nav-search-btn" data-search-trigger title="Search (⌘K)">
+        <svg viewBox="0 0 24 24"><path d="M21 21l-4.35-4.35M16.65 16.65A7.5 7.5 0 1 0 2 9.5a7.5 7.5 0 0 0 14.65 7.15z" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+        Search <span class="nav-search-kbd">⌘K</span>
+      </button>
+      <button class="nav-btn" onclick="toggleTheme()" title="Toggle theme"><span class="theme-icon"></span></button>
+    </div>
+  </div>
+  <div class="mobile-nav-panel" id="mobile-nav-panel" aria-hidden="true">
+    <a href="../blog.html" class="nav-link active">Blog</a>
+    <a href="../../index.html#projects" class="nav-link">Projects</a>
+    <a href="../../index.html#contact" class="nav-link">Contact</a>
+    <a href="../cli.html" class="nav-link" style="font-family:var(--f-mono);font-size:12px">CLI</a>
+    <button class="nav-search-btn" data-search-trigger>Search <span class="nav-search-kbd">⌘K</span></button>
+  </div>
+</nav>
+
+<!-- POST CONTENT -->
+<main class="post-main">
+  <div class="post-wrap">
+
+    <!-- BACK LINK -->
+    <a href="../blog.html" class="post-back">
+      <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+      Back to Blog
+    </a>
+
+    <!-- POST HEADER -->
+    <header class="post-header">
+      <span class="post-cat">Data Science</span>
+      <h1 class="post-title">Don’t grade your own homework: cross-validation and hyperparameter tuning, explained with an exam paper</h1>
+      <div class="post-meta">
+        <span>Oct 29, 2026</span>
+        <span class="post-meta-dot">·</span>
+        <span>9 min read</span>
+        <span class="post-meta-dot">·</span>
+        <span>Saurabh</span>
+      </div>
+    </header>
+
+    <!-- POST BODY -->
+    <article class="post-body">
+      <h2>Why a single test score can mislead you, and how to tune a model without fooling yourself</h2>
+      <figure class="post-img-wrap"><img alt="" class="post-img" loading="lazy" src="https://cdn-images-1.medium.com/max/1024/1*Ub45f0z6scOsOb3DrP5UEg.png"/></figure>
+      <p>Kavya had one week before her exam, and she had a plan.</p>
+      <p>Her teacher had given her last year’s paper. She did it once. She checked the answers. She did it again. By the fifth time, she could finish it in twenty minutes with a perfect score.</p>
+      <p>“I’m ready,” she told her friend.</p>
+      <p>On exam day, the questions were different. She scored 61.</p>
+      <p>Nothing was wrong with Kavya’s effort. The problem was her practice. She had been tested on questions she had already seen, so her score measured memory, not understanding.</p>
+      <p><em>Kavya is an invented example. The same mistake happens all the time in machine learning, and in this article I’ll show it with real code and numbers.</em></p>
+      <p>I’m learning data science one step at a time, and this was one of the ideas that took me longest to feel properly. A model that scores well on data it has seen proves very little. So in this article I ran the experiments myself, on a real dataset, to see how to test a model honestly and how to tune it without fooling yourself.</p>
+      <h2>Who gets to see the exam?</h2>
+      <p>Imagine choosing the depth of a tree. You try three depths on the same validation folds. Whichever wins has had three chances to benefit from a lucky split. Where can you get a fresh estimate?</p>
+      <figure class="post-img-wrap"><img alt="Training folds: Fit each candidate; Validation folds: Compare depths; Held-out test set: Score the final choice once" class="post-img" src="../../assets/cross-validation-and-tuning.svg"/><figcaption class="post-img-caption">Keep the test rows out of every tuning decision, including preprocessing.</figcaption></figure>
+      <h2>The one idea that holds the article together</h2>
+      <p><strong>Never let a model, or the person tuning it, see the questions that the final score is based on.</strong></p>
+      <p>Everything below is a different way of keeping that promise: a train/test split, cross-validation, a hold-out test set, nested cross-validation. We’ll start with the simplest one and see where it breaks.</p>
+      <p>For all the experiments I used scikit-learn’s digits dataset: 1,797 small images of handwritten digits, each with 64 pixel values, labelled 0 to 9. The model is a random forest, which is a good one to tune because it has several settings you can change.</p>
+      <h2>The problem with one split</h2>
+      <p>The usual first step is to hide 25% of the data and test on it:</p>
+      <pre><code>from sklearn.datasets import load_digits
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.model_selection import train_test_split
+
+X, y = load_digits(return_X_y=True)
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.25, random_state=42, stratify=y
+)
+model = RandomForestClassifier(n_estimators=100, random_state=0)
+model.fit(X_train, y_train)
+print(model.score(X_test, y_test))</code></pre>
+      <p>That gives you one number. But how much should you trust it? I repeated the exact same experiment 20 times, changing only the random seed that decides which images go into the test set:</p>
+      <pre><code>scores = []
+for seed in range(20):
+    a, b, c, d = train_test_split(X, y, test_size=0.25, random_state=seed, stratify=y)
+    model = RandomForestClassifier(n_estimators=100, random_state=0).fit(a, c)
+    scores.append(model.score(b, d))
+
+print(min(scores), max(scores))</code></pre>
+      <figure class="post-img-wrap"><img alt="Same model, same data, twenty different random splits." class="post-img" loading="lazy" src="https://cdn-images-1.medium.com/max/1024/1*QcAH5EZ_eCFvdn8LtJan6Q.png"/><figcaption class="post-img-caption"><em>Same model, same data, twenty different random splits.</em></figcaption></figure>
+      <p>The same model scored anywhere from 96.2% to 98.9%, averaging 97.6%. Nothing about the model changed. Only the luck of which images landed in the test set did.</p>
+      <p>A single split is a lottery ticket. If you tune your model until that one number goes up, you may only be getting luckier.</p>
+      <h2>Cross-validation: everyone takes a turn</h2>
+      <p>Cross-validation fixes this by repeating the test several times. In <strong>5-fold cross-validation</strong>, you cut the data into five equal parts (folds). Then you run five rounds. In each round, a different fold acts as the exam and the other four are used for learning. At the end, you average the five scores.</p>
+      <figure class="post-img-wrap"><img alt="Every image is used for testing exactly once." class="post-img" loading="lazy" src="https://cdn-images-1.medium.com/max/1024/1*Nn90ojbkBS9u2WbfonT8uQ.png"/><figcaption class="post-img-caption"><em>Every image is used for testing exactly once.</em></figcaption></figure>
+      <pre><code>from sklearn.model_selection import StratifiedKFold, cross_val_score
+
+cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+scores = cross_val_score(
+    RandomForestClassifier(n_estimators=100, random_state=0), X, y, cv=cv
+)
+print(scores, scores.mean())</code></pre>
+      <p>My five rounds scored 96.9%, 96.1%, 98.1%, 98.3% and 97.2%, an average of 97.3%.</p>
+      <p>Here is the rotation as it happens:</p>
+      <figure class="post-img-wrap"><img alt="The red block is the exam. The rest is practice." class="post-img" loading="lazy" src="https://cdn-images-1.medium.com/max/700/1*kvFzD8_mpqvCEeJWKAQKBg.gif"/><figcaption class="post-img-caption"><em>The red block is the exam. The rest is practice.</em></figcaption></figure>
+      <p>Two things I like about this. First, the average is steadier than any single split. Second, the spread (96.1% to 98.3%) is itself information. It tells you roughly how much to trust the number. A score of 97.3% with a range of two points is a very different story from 97.3% with a range of ten.</p>
+      <p>The stratify idea carries over too: StratifiedKFold keeps the mix of digits the same in each fold, so no round is accidentally missing a number.</p>
+      <h2>Parameters and hyperparameters</h2>
+      <p>Now to tuning. There are two kinds of numbers in a model:</p>
+      <ul><li><strong>Parameters</strong> are learned from the data. A random forest’s split points inside its trees are an example. The model finds them itself.</li><li><strong>Hyperparameters</strong> are settings that you choose before learning starts. For a random forest, the number of trees (n_estimators) and how deep each tree may grow (max_depth) are examples.</li></ul>
+      <p>Think of Kavya’s study schedule. What she learns is the parameters. How many hours a day she studies and whether she does past papers first are the hyperparameters. She picks those, and they change how well the learning goes.</p>
+      <h2>Grid search: try every combination</h2>
+      <p>Grid search is the plain approach. You list the values you want to try for each setting, and the computer tries every combination. For each one it runs cross-validation and records the average score.</p>
+      <p>I held back 25% of the images as a final test set and did all the tuning on the other 75%:</p>
+      <pre><code>from sklearn.model_selection import GridSearchCV
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.25, random_state=42, stratify=y
+)
+grid = {
+    "n_estimators": [10, 50, 100, 200],
+    "max_depth": [2, 3, 5, 10, None],
+}
+search = GridSearchCV(
+    RandomForestClassifier(random_state=0),
+    grid,
+    cv=StratifiedKFold(5, shuffle=True, random_state=42),
+    n_jobs=-1,
+)
+search.fit(X_train, y_train)
+print(search.best_params_, search.best_score_)</code></pre>
+      <p>That’s 20 combinations, each cross-validated five times, so 100 model fits.</p>
+      <figure class="post-img-wrap"><img alt="Each cell is the average accuracy from 5-fold cross-validation on the training data." class="post-img" loading="lazy" src="https://cdn-images-1.medium.com/max/1024/1*rvPpygUIc3WKQn-0LZ76gQ.png"/><figcaption class="post-img-caption"><em>Each cell is the average accuracy from 5-fold cross-validation on the training data.</em></figcaption></figure>
+      <p>The heatmap tells a clear story. With trees limited to a depth of 2 and only 10 of them, accuracy was just 73.0%. Allowing deeper trees improved things quickly. By a depth of 10, every setting scored between 93% and 98%, and after that the numbers stop moving much. The best combination was a depth of 10 with 200 trees, at 97.6%.</p>
+      <p>So this is where tuning earned its keep. It showed me that a shallow forest is a bad idea for this data, and that beyond a point more depth or more trees doesn’t help. That’s a plateau, not a peak, and it’s worth knowing.</p>
+      <h2>Random search: when the grid gets too big</h2>
+      <p>Grid search has a weakness. Add a third setting with five values and your 20 combinations become 100. Add a fourth and it gets worse. <strong>Random search</strong> fixes this by sampling a fixed number of combinations from the ranges you give it:</p>
+      <pre><code>from scipy.stats import randint
+from sklearn.model_selection import RandomizedSearchCV
+
+space = {
+    "n_estimators": randint(10, 300),
+    "max_depth": [2, 3, 5, 8, 10, 15, None],
+    "min_samples_leaf": randint(1, 6),
+    "max_features": ["sqrt", "log2", 0.5],
+}
+rand = RandomizedSearchCV(
+    RandomForestClassifier(random_state=0),
+    space,
+    n_iter=12,
+    cv=StratifiedKFold(5, shuffle=True, random_state=42),
+    random_state=0,
+    n_jobs=-1,
+)
+rand.fit(X_train, y_train)
+print(rand.best_params_, rand.best_score_)</code></pre>
+      <p>With only 12 tries across four settings, it found a combination with a depth of 10 and 261 trees that scored 97.2% in cross-validation. That’s within half a point of the grid’s best, using far fewer fits across a bigger space. When there are many settings, that trade is usually worth it.</p>
+      <h2>The quiet mistake: grading your tuning with the tuning data</h2>
+      <p>Here is the part that I think matters most, and the one that connects back to Kavya.</p>
+      <p>When you search through many combinations and pick the one with the best cross-validation score, that score is slightly flattering. You chose it <em>because</em> it scored best, which means some of its lead may be luck. Reporting it as your model’s real performance is like Kavya reporting her score on the paper she studied from.</p>
+      <p>There are two honest ways to deal with this.</p>
+      <p><strong>Option 1: keep a hold-out test set that tuning never touches.</strong> That’s what I did above. The tuned model’s cross-validation score was 97.6%. On the 450 held-back images, it scored:</p>
+      <pre><code>print(search.score(X_test, y_test))</code></pre>
+      <p>That gave 96.9%.</p>
+      <p><strong>Option 2: nested cross-validation.</strong> You wrap the whole tuning process inside an outer cross-validation loop. Each outer round holds out a fold, tunes on the rest using an inner cross-validation, and then tests on the held-out fold:</p>
+      <pre><code>inner = GridSearchCV(
+    RandomForestClassifier(random_state=0),
+    {"n_estimators": [10, 50, 100], "max_depth": [3, 5, 10, None]},
+    cv=StratifiedKFold(3, shuffle=True, random_state=2),
+    n_jobs=-1,
+)
+outer = StratifiedKFold(5, shuffle=True, random_state=1)
+nested_scores = cross_val_score(inner, X, y, cv=outer)
+print(nested_scores, nested_scores.mean())</code></pre>
+      <p>My nested scores were 97.8%, 98.3%, 97.2%, 96.7% and 97.8%, an average of about 97.6%. It costs more computing, but it gives you an honest estimate of the whole “tune, then predict” process.</p>
+      <figure class="post-img-wrap"><img alt="Every honest estimate falls in roughly the same band." class="post-img" loading="lazy" src="https://cdn-images-1.medium.com/max/1024/1*ZjfPmtPmlnRJopl6bEKvoA.png"/><figcaption class="post-img-caption"><em>Every honest estimate falls in roughly the same band.</em></figcaption></figure>
+      <h2>What I actually found, and the surprise</h2>
+      <p>I’ll be honest about the surprising part. I also scored a plain random forest with its default settings on the same 450 test images, and it got <strong>97.8%</strong>. The tuned model got 96.9%. So tuning did not beat the defaults here.</p>
+      <p>Before reading too much into that: 450 test images means one percentage point is about 4 images. A 0.9-point gap is well inside the noise we saw in the lottery section, where the same model moved by 2.7 points from luck alone. So my takeaway isn’t “tuning is useless”. It’s more specific:</p>
+      <ul><li>The default random forest was already very good on this dataset.</li><li>Tuning’s main value was ruling out the bad corners, like very shallow trees.</li><li>Don’t chase the last decimal. If two scores are closer than the spread between folds, they’re effectively tied.</li></ul>
+      <p>Those results come from one dataset and one model, so I wouldn’t generalise them to everything. But I’d rather show you a real result than a tidy one.</p>
+      <h2>A quick checklist</h2>
+      <ul><li>Don’t trust one train/test split. Use cross-validation and look at the spread, not just the average.</li><li>Use stratified folds for classification so each fold has all the classes.</li><li>Tune hyperparameters with cross-validation on training data only.</li><li>Use grid search for a small number of settings and random search when there are many.</li><li>Keep a test set that tuning never sees, or use nested cross-validation, before you report a final number.</li><li>Compare against the default settings. Sometimes they’re already enough.</li></ul>
+      <h2>Back to Kavya</h2>
+      <p>Kavya’s teacher gave her a new idea for the next exam. “Practise on the old papers, but keep two aside. Don’t look at them until the week before. Then do them once, honestly.”</p>
+      <p>She scored 84 next time. Lower than the 100 she used to give herself, but much closer to what she could really do.</p>
+      <p>That’s all cross-validation is: a way of keeping some questions aside so your score means something.</p>
+      <h2>Resources</h2>
+      <ul><li>scikit-learn documentation, cross-validation: <a href="https://scikit-learn.org/stable/modules/cross_validation.html">https://scikit-learn.org/stable/modules/cross_validation.html</a></li><li>scikit-learn documentation, tuning the hyperparameters of an estimator: <a href="https://scikit-learn.org/stable/modules/grid_search.html">https://scikit-learn.org/stable/modules/grid_search.html</a></li><li>scikit-learn documentation, bundled datasets (digits): <a href="https://scikit-learn.org/stable/datasets/toy_dataset.html">https://scikit-learn.org/stable/datasets/toy_dataset.html</a></li></ul>
+      <p><a href="https://medium.com/data-science-collective/dont-grade-your-own-homework-cross-validation-and-hyperparameter-tuning-explained-with-an-exam-e2957ebd9cca">Read the original article on Medium</a></p>
+    </article>
+
+    <!-- READ NEXT -->
+    <section class="read-next">
+      <p class="read-next-label">Read next</p>
+      <div class="read-next-grid">
+        <a href="classification-and-regression-metrics.html" class="read-next-card next"><span class="read-next-card-dir">Next article</span><span class="read-next-card-title">How good is a silent alarm?</span></a>
+      </div>
+    </section>
+
+    <!-- POST FOOTER -->
+    <div class="post-footer">
+      <a href="../blog.html" class="post-back">
+        <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+        Back to Blog
+      </a>
+    </div>
+
+  </div>
+</main>
+
+<!-- BOTTOM DOCK -->
+<nav class="dock" id="bottom-dock">
+  <button class="dock-btn" onclick="window.location.href='../../index.html'" title="Home">
+    <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+  </button>
+  <button class="dock-btn on" onclick="window.location.href='../blog.html'" title="Blog">
+    <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+  </button>
+  <button class="dock-btn" onclick="window.location.href='../../index.html#projects'" title="Projects">
+    <svg viewBox="0 0 24 24"><path d="M3 3h8v8H3zm10 0h8v8h-8zM3 13h8v8H3zm10 0h8v8h-8z"/></svg>
+  </button>
+  <div class="dock-sep"></div>
+  <button class="dock-btn" onclick="window.location.href='../cli.html'" title="CLI Mode">
+    <svg viewBox="0 0 24 24"><path d="m8 5-1.5 1.5L11 11l-4.5 4.5L8 17l6-6zm5 10h6v2h-6z"/></svg>
+  </button>
+  <button class="dock-btn" onclick="toggleTheme()" title="Toggle theme"><span class="theme-icon"></span></button>
+</nav>
+
+<!-- SEARCH SHORTCUT -->
+<button class="search-float-btn" data-search-trigger title="Search (⌘K)">
+  <svg viewBox="0 0 24 24"><path d="M21 21l-4.35-4.35M16.65 16.65A7.5 7.5 0 1 0 2 9.5a7.5 7.5 0 0 0 14.65 7.15z" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+  Search <span class="search-inp-kbd">⌘K</span>
+</button>
+
+<!-- SEARCH MODAL -->
+<div class="search-overlay" id="search-overlay">
+  <div class="search-box">
+    <div class="search-input-row">
+      <svg viewBox="0 0 24 24"><path d="M21 21l-4.35-4.35M16.65 16.65A7.5 7.5 0 1 0 2 9.5a7.5 7.5 0 0 0 14.65 7.15z" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+      <input id="search-inp" class="search-inp" type="text" placeholder="Type a command or search..." autocomplete="off" spellcheck="false" />
+      <button class="search-close-btn" type="button" aria-label="Close search">×</button>
+      <span class="search-inp-kbd">ESC</span>
+    </div>
+    <div class="search-results" id="search-results"></div>
+    <div class="search-footer">
+      <span class="search-footer-kbd">↑↓</span> navigate &nbsp;
+      <span class="search-footer-kbd">↵</span> select &nbsp;
+      <span class="search-footer-kbd">ESC</span> close
+    </div>
+  </div>
+</div>
+
+<!-- SCRIPTS -->
+<script src="../../js/main.js"></script>
+</body>
+</html>
